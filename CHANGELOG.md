@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.19.0] - 2026-11-30
+
+### Agregado
+- `doc-adk/`: nueva skill para generar la documentacion interactiva de agentes Google ADK en `docs/` de cada proyecto. Entregable unico: `docs/documentacion-<repo>.html` (autocontenido, sin internet), ensamblado desde `docs/documentacion/datos.js`.
+- `doc-adk/assets/motor.html`: motor de la documentacion extraido del HTML de referencia del agente «Descuentos anticipados» y generalizado: `meta.sujeto` para textos del dominio, pasos con `tipo` (codigo, llm, workflow, paralelo, bucle, remoto), `modelo`, `herramientas`, `instruccion`, `salidaEsquema` y `archivo`; nuevas secciones opcionales `diagramas` (enlaces y visor de `docs/diagramas`), `estado` (contrato de estado), `despliegue`, `pruebas` y `documentos`; autovalidacion de referencias cruzadas con aviso «Datos inconsistentes» y `window.__DOC_ADK_VALIDACION`.
+- `doc-adk/assets/ejemplo-datos.js`: ejemplo completo de `datos.js` (datos de personas ficticios).
+- `doc-adk/scripts/ensamblar.py`: ensamblador en Python (biblioteca estandar) que inyecta `datos.js` en el motor, fija el `<title>`, escapa `</script>` y rechaza datos con apariencia de secretos o PII reales.
+- `doc-adk/reference/`: `01-esquema-datos.md`, `02-extraccion-proyecto.md`, `03-redaccion.md`, `04-diagramas.md`, `05-checklist-calidad.md`.
+- `README.md` y `AGENTS.md`: `doc-adk` en la tabla de skills, la lista de skills distribuidas y el arbol de estructura.
+
 ## [0.18.0] - 2026-11-25
 
 ### Agregado

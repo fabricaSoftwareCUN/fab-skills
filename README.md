@@ -60,6 +60,7 @@ Reglas de instalacion:
 | Skill | Descripcion |
 |-------|-------------|
 | [backend-nest-hexagonal-cun](./backend-nest-hexagonal-cun/) | Skill base para construir proyectos backend en NestJS 12+ aplicando Arquitectura Hexagonal, Fastify, TypeORM 1.x, PostgreSQL 19, Swagger y Prometheus. Incluye reglas de despliegue alineadas con la normativa Outline de la Fabrica de Software CUN. |
+| [doc-adk](./doc-adk/) | Genera la documentacion interactiva de un agente Google ADK (un HTML autocontenido con vista Simple/Tecnica, mapa del flujo, servicios con request/response y fallos, decisiones, contrato de estado, configuracion, despliegue, pruebas, diagramas, FAQ y glosario) a partir del codigo y de `docs/diagramas`, y la guarda en `docs/` del proyecto. Motor HTML incluido (`assets/motor.html`) y ensamblador `scripts/ensamblar.py`. |
 | [front-angular-fab](./front-angular-fab/) | Skill principal del ecosistema Front Angular CUN. Arquitectura core/features/shared/layout, componentes standalone v22+, signals, interceptores HTTP funcionales, testing con Jest 30, Cypress 16 E2E, migracion Jasmine-a-Jest, mocking avanzado con Faker, y convenciones de codigo. Angular 22.3+, Node 26 LTS, TypeScript 6.0, ESLint 10 flat config. Angular CLI obligatorio (MCP `angular-cli` + `ng`). Environments generados con `npm run envs`. |
 | [google-adk-cun](./google-adk-cun/) | Guia sobre Google Agent Development Kit (ADK). Creacion de agentes, herramientas, modelos, callbacks, streaming, graphs, despliegue y arquitectura. `google-adk` 2.x, `google-agents-cli` 1.16+ y la suite `google-agents-cli-*` obligatorios. Incluye politica de despliegue CUN adaptada a agentes ADK. |
 | [memoria](./memoria/) | Protocolo para gestion de memoria en interacciones con el usuario. |
@@ -229,6 +230,17 @@ fab-skills/
       01-arquitectura-estructura.md
       02-domain.md
       ... (13 archivos de referencia)
+  doc-adk/             # Skill de documentacion interactiva de agentes ADK
+    SKILL.md
+    assets/
+      motor.html         # Motor de la documentacion (no se edita en proyectos)
+      ejemplo-datos.js   # Ejemplo completo de datos.js
+    scripts/
+      ensamblar.py       # Inyecta datos.js en el motor -> HTML autocontenido
+    reference/
+      01-esquema-datos.md
+      ... (5 archivos de referencia)
+      05-checklist-calidad.md
   front-angular-fab/   # Skill de Front Angular
     SKILL.md
     scripts/
