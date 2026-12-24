@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["status", "files", "evidence", "remaining", "nextAction"],
+  "properties": {
+    "status": {"enum": ["completed", "partial", "blocked"]},
+    "files": {"type": "array", "items": {"type": "string"}},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "remaining": {"type": "array", "items": {"type": "string"}},
+    "nextAction": {"type": "string"}
+  }
+}

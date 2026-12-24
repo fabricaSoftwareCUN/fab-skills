@@ -2,6 +2,14 @@
 
 Coleccion de skills para agentes de inteligencia artificial de los proyectos CUN. Desplegable con [`npx skills`](https://www.skills.sh).
 
+## Aplicar el protocolo de trabajo
+
+**Solo Markdown:** abre [harness/AGENTS.md](harness/AGENTS.md) y copia su contenido en el archivo de instrucciones de tu asistente (`AGENTS.md`, `CLAUDE.md` o equivalente). Si ya existe, fusiona las secciones respetando las reglas locales. Funciona con un agente individual, sin instalar OpenCode, Node, skills ni MCP.
+
+**Instrucción para un agente de IA:** «Lee [la guía de adopción](harness/README.md), identifica el archivo de instrucciones de este proyecto e integra el protocolo portátil sin sobrescribir mis reglas. Comprueba el resultado y enumera los archivos modificados. Si te pido OpenCode, copia o crea también los tres archivos de la extensión según su guía».
+
+Para adoptar el estándar institucional completo usa `AGENTS_EJEMPLO.md` y las skills aplicables. La [extensión opcional de OpenCode](harness/opencode/README.md) añade recordatorios automáticos y un `coder` con 75 pasos. `npx skills` distribuye las skills por separado.
+
 ## Instalacion
 
 ```bash
@@ -22,22 +30,22 @@ npx skills add fabricaSoftwareCUN/fab-skills --agent cursor
 npx skills add fabricaSoftwareCUN/fab-skills --agent antigravity
 ```
 
-### Instalar AGENTS_EJEMPLO.md (obligatorio)
+### Instalar AGENTS_EJEMPLO.md (perfil institucional completo)
 
 `AGENTS_EJEMPLO.md` es un archivo de la raiz del repositorio, **no un skill**: `npx skills add` no lo distribuye. Las skills describen dominios (Angular, NestJS, ADK, QA); `AGENTS_EJEMPLO.md` describe el comportamiento base del agente que las invoca. Sin el, las skills se instalan pero nadie obliga a usarlas.
 
-Instalalo en uno de los dos alcances, segun a que quieras que aplique:
+Instalalo en uno de los dos alcances. Los ejemplos descargan una copia para revisión. Verifica que el archivo de descarga no exista antes de ejecutar. Si el destino ya existe, fusiona los cambios manualmente.
 
 **Alcance global** — aplica a todas las sesiones del agente, en cualquier proyecto. Recomendado para el equipo CUN.
 
 ```bash
 # opencode
 curl -fsSL https://raw.githubusercontent.com/fabricaSoftwareCUN/fab-skills/main/AGENTS_EJEMPLO.md \
-  -o ~/.config/opencode/AGENTS.md
+  -o AGENTS_EJEMPLO.revision.md
 
 # claude-code
 curl -fsSL https://raw.githubusercontent.com/fabricaSoftwareCUN/fab-skills/main/AGENTS_EJEMPLO.md \
-  -o ~/.claude/CLAUDE.md
+  -o CLAUDE_EJEMPLO.revision.md
 ```
 
 **Alcance de repositorio** — aplica solo al proyecto en curso y viaja versionado con el. Recomendado cuando el proyecto necesita reglas propias que difieren del estandar CUN.
@@ -45,10 +53,12 @@ curl -fsSL https://raw.githubusercontent.com/fabricaSoftwareCUN/fab-skills/main/
 ```bash
 # desde la raiz del repositorio de trabajo
 curl -fsSL https://raw.githubusercontent.com/fabricaSoftwareCUN/fab-skills/main/AGENTS_EJEMPLO.md \
-  -o AGENTS.md
+  -o AGENTS_EJEMPLO.revision.md
 ```
 
 Reglas de instalacion:
+
+- Destinos globales habituales: `~/.config/opencode/AGENTS.md` y `~/.claude/CLAUDE.md`. Para instalar por proyecto, usa el archivo de instrucciones en su raíz.
 
 - El archivo se instala **siempre con el nombre `AGENTS.md`** (o el que use tu agente), nunca como `AGENTS_EJEMPLO.md`. El sufijo `_EJEMPLO` solo existe en este catalogo para no colisionar con el `AGENTS.md` propio del repositorio.
 - Si ya existe un `AGENTS.md` en el destino, **no lo sobrescribas a ciegas**: fusiona las secciones e integra las reglas que falten.
@@ -63,7 +73,7 @@ Reglas de instalacion:
 | [doc-adk](./doc-adk/) | Genera la documentacion interactiva de un agente Google ADK (un HTML autocontenido con vista Simple/Tecnica, mapa del flujo, servicios con request/response y fallos, decisiones, contrato de estado, configuracion, despliegue, pruebas, diagramas, FAQ y glosario) a partir del codigo y de `docs/diagramas`, y la guarda en `docs/` del proyecto. Motor HTML incluido (`assets/motor.html`) y ensamblador `scripts/ensamblar.py`. |
 | [front-angular-fab](./front-angular-fab/) | Skill principal del ecosistema Front Angular CUN. Arquitectura core/features/shared/layout, componentes standalone v22+, signals, interceptores HTTP funcionales, testing con Jest 30, Cypress 16 E2E, migracion Jasmine-a-Jest, mocking avanzado con Faker, y convenciones de codigo. Angular 22.3+, Node 26 LTS, TypeScript 6.0, ESLint 10 flat config. Angular CLI obligatorio (MCP `angular-cli` + `ng`). Environments generados con `npm run envs`. |
 | [google-adk-cun](./google-adk-cun/) | Guia sobre Google Agent Development Kit (ADK). Creacion de agentes, herramientas, modelos, callbacks, streaming, graphs, despliegue y arquitectura. `google-adk` 2.x, `google-agents-cli` 1.16+ y la suite `google-agents-cli-*` obligatorios. Incluye politica de despliegue CUN adaptada a agentes ADK. |
-| [memoria](./memoria/) | Protocolo para gestion de memoria en interacciones con el usuario. |
+| [memoria](./memoria/) | Recuperación de decisiones y aprendizaje técnico verificado por proyecto. |
 | [proyectos-tareas-cun](./proyectos-tareas-cun/) | Administracion de workspaces en Plane (proyectos.cunapp.pro). Gestion de proyectos, work items, ciclos, modulos, paginas, epics y mas. Requiere `PLANE_API_KEY` y `PLANE_WORKSPACE_SLUG`. |
 | [qa-and-testing](./qa-and-testing/) | Protocolo de pruebas y calidad del codigo para proyectos CUN. Actua como Ingeniero de QA Senior y Arquitecto de Pruebas: genera pruebas, valida cobertura, documenta componentes y devuelve handoff estructurado al agente de desarrollo. Obligatorio al cerrar cada feature (gate de cierre) y antes de solicitar un PR (gate pre-PR). |
 | [spec-driven-dev](./spec-driven-dev/) | Guia de Spec-Driven Development (SDD) basada en GitHub Spec Kit. Flujo de 3 fases: Especificar, Planificar, Tareas. Obligatorio si la tarea modifica codigo existente, afecta a mas de un archivo, altera contratos o APIs, o introduce logica nueva; exige PRD, historia de usuario o especificacion antes de desarrollar. |

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "Entrada lógica validada antes de convertirla en observaciones MCP o Markdown autorizado.",
+  "additionalProperties": false,
+  "required": ["key", "date", "status", "technology", "version", "condition", "cause", "solution", "evidence"],
+  "properties": {
+    "key": {"type": "string", "pattern": "^[^:\\s]+:lesson-[a-z0-9-]+$"},
+    "date": {"type": "string", "format": "date"},
+    "status": {"enum": ["validated", "superseded", "expired", "rejected"]},
+    "technology": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "minLength": 1},
+    "condition": {"type": "string", "minLength": 1},
+    "cause": {"type": "string", "minLength": 1},
+    "solution": {"type": "string", "minLength": 1},
+    "evidence": {"type": "string", "minLength": 1},
+    "supersededBy": {"type": "string", "minLength": 1}
+  },
+  "if": {"properties": {"status": {"const": "superseded"}}},
+  "then": {"required": ["supersededBy"]}
+}
