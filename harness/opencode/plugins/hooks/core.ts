@@ -19,11 +19,11 @@ function digest(value) {
 }
 
 function contentDigest(result) {
-  if (result && typeof result === 'object') {
-    const r = result;
-    if (typeof r.content === 'string') return digest(r.content);
-  }
-  return digest(result);
+  if (!result || typeof result !== 'object') return undefined;
+  if (result.output !== undefined) return digest(result.output);
+  if (typeof result.content === 'string') return digest(result.content);
+  if (Array.isArray(result.content)) return digest(result.content);
+  return undefined;
 }
 
 function extractExitCode(result) {
@@ -111,7 +111,7 @@ export class HooksCore {
   }
 
   getState(sessionID, tool, inputHash) {
-    const empty = { consecutiveFailures: 0, lastErrorType: '' };
+    const empty = { consecutiveFailures: 0 };
     if (this._disposed || !sessionID) return empty;
     const s = this._states.get(this._key(sessionID));
     if (!s) return empty;
@@ -170,13 +170,15 @@ export class HooksCore {
 
     if (status === 'error') {
       const key = `${tool}::${inputHash}`;
-      const rec = state.failures.get(key) ?? { consecutiveFailures: 0, lastErrorType: '' };
+      const rec = state.failures.get(key) ?? { consecutiveFailures: 0 };
       rec.consecutiveFailures += 1;
-      rec.lastErrorType = event.error?.type ?? 'unknown';
       state.failures.set(key, rec);
       this._evict(state.failures);
       if (isReadTool(tool)) {
         state.reads.delete(inputHash);
+        if (state.duplicateReadCandidate === inputHash) {
+          state.duplicateReadCandidate = undefined;
+        }
       }
       return;
     }
@@ -185,14 +187,12 @@ export class HooksCore {
       if (isShellTool(tool)) {
         const exitCode = extractExitCode(event.result);
         if (exitCode === undefined) {
-          // Unknown exit status: do not count as 0, do not clear failures
           return;
         }
         if (exitCode !== 0) {
           const key = `${tool}::${inputHash}`;
-          const rec = state.failures.get(key) ?? { consecutiveFailures: 0, lastErrorType: '' };
+          const rec = state.failures.get(key) ?? { consecutiveFailures: 0 };
           rec.consecutiveFailures += 1;
-          rec.lastErrorType = `exit:${exitCode}`;
           state.failures.set(key, rec);
           this._evict(state.failures);
           return;
@@ -203,13 +203,22 @@ export class HooksCore {
 
       if (isReadTool(tool)) {
         const ch = contentDigest(event.result);
-        const existing = state.reads.get(inputHash);
-        if (existing && existing.success && existing.contentHash !== ch) {
+        if (ch === undefined) {
           state.reads.delete(inputHash);
-        } else {
-          state.reads.set(inputHash, { contentHash: ch, success: true });
-          this._evict(state.reads);
+          if (state.duplicateReadCandidate === inputHash) {
+            state.duplicateReadCandidate = undefined;
+          }
+          return;
         }
+        const existing = state.reads.get(inputHash);
+        if (existing && existing.success && state.duplicateReadCandidate === inputHash) {
+          if (existing.contentHash === ch) {
+            state.pendingDuplicateReminder = true;
+          }
+          state.duplicateReadCandidate = undefined;
+        }
+        state.reads.set(inputHash, { contentHash: ch, success: true });
+        this._evict(state.reads);
       }
     }
   }
@@ -230,12 +239,9 @@ export class HooksCore {
         }
       }
 
-      if (state.duplicateReadCandidate) {
-        const rec = state.reads.get(state.duplicateReadCandidate);
-        if (rec && rec.success) {
-          reminders.push(DUPLICATE_READ_REMINDER);
-        }
-        state.duplicateReadCandidate = undefined;
+      if (state.pendingDuplicateReminder) {
+        reminders.push(DUPLICATE_READ_REMINDER);
+        state.pendingDuplicateReminder = false;
       }
     }
 

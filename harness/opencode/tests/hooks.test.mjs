@@ -240,52 +240,143 @@ describe('R2: read duplicate detection', () => {
     context = findHook(registrations, 'session', 'context');
   });
 
-  test('duplicate read triggers reminder in context', async () => {
+  test('identical content with differing metadata yields reminder on second read', async () => {
     const input = { filePath: '/a.ts' };
-    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data' } });
+    // First read
     await before({ tool: 'read', sessionID: 's1', input });
-    const evt = makeContextEvent('s1');
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data', metadata: { ts: 100 } } });
+    let evt = makeContextEvent('s1');
     await context(evt);
-    assert.equal(evt.system.length, 1);
+    assert.equal(evt.system.length, 0, 'no reminder after first read');
+    // Second read with same content, different metadata
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data', metadata: { ts: 200 } } });
+    evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 1, 'reminder expected on second identical read');
     assert.ok(evt.system[0].text.includes('already read'));
   });
 
-  test('changed content does not trigger duplicate reminder', async () => {
+  test('changed content yields none on second, reminder on third', async () => {
     const input = { filePath: '/a.ts' };
-    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'v1' } });
-    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'v2' } });
+    // First read: A
     await before({ tool: 'read', sessionID: 's1', input });
-    const evt = makeContextEvent('s1');
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'A' } });
+    let evt = makeContextEvent('s1');
     await context(evt);
     assert.equal(evt.system.length, 0);
+    // Second read: B (changed)
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'B' } });
+    evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'no reminder when content changes');
+    // Third read: B again (same as second)
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'B' } });
+    evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 1, 'reminder expected on third read matching second');
+    assert.ok(evt.system[0].text.includes('already read'));
   });
 
-  test('failed read does not trigger duplicate reminder', async () => {
+  test('identical output with differing metadata yields reminder on second read', async () => {
     const input = { filePath: '/a.ts' };
-    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    // First read
     await before({ tool: 'read', sessionID: 's1', input });
-    const evt = makeContextEvent('s1');
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { output: 'data', metadata: { ts: 100 } } });
+    let evt = makeContextEvent('s1');
     await context(evt);
     assert.equal(evt.system.length, 0);
+    // Second read with same output, different metadata
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { output: 'data', metadata: { ts: 200 } } });
+    evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 1, 'reminder expected on second identical output read');
+    assert.ok(evt.system[0].text.includes('already read'));
   });
 
-  test('failed read deletes read record', async () => {
+  test('changed output yields none on second, reminder on third', async () => {
     const input = { filePath: '/a.ts' };
-    // Successful read first
+    // First read: v1
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { output: 'v1' } });
+    let evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0);
+    // Second read: v2 (changed)
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { output: 'v2' } });
+    evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'no reminder when output changes');
+    // Third read: v2 again
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { output: 'v2' } });
+    evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 1, 'reminder expected on third read matching second');
+    assert.ok(evt.system[0].text.includes('already read'));
+  });
+
+  test('content array with differing metadata yields reminder on second read', async () => {
+    const input = { filePath: '/a.ts' };
+    const arr1 = [{ type: 'text', text: 'hello' }];
+    const arr2 = [{ type: 'text', text: 'hello' }];
+    // First read
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: arr1, metadata: { ts: 1 } } });
+    let evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0);
+    // Second read with same array content, different metadata
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: arr2, metadata: { ts: 2 } } });
+    evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 1, 'reminder expected on second identical array read');
+    assert.ok(evt.system[0].text.includes('already read'));
+  });
+
+  test('missing payload yields no duplicate notice', async () => {
+    const input = { filePath: '/a.ts' };
+    // First read with content
+    await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data' } });
-    // Failed read deletes the record
-    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
-    // Before should not find a successful record
-    await before({ tool: 'read', sessionID: 's1', input });
-    const evt = makeContextEvent('s1');
+    let evt = makeContextEvent('s1');
     await context(evt);
-    assert.equal(evt.system.length, 0, 'failed read must delete read record');
+    assert.equal(evt.system.length, 0);
+    // Second read with missing payload
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { metadata: { ts: 1 } } });
+    evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'missing payload must not trigger duplicate');
+  });
+
+  test('failed read yields no duplicate notice', async () => {
+    const input = { filePath: '/a.ts' };
+    // First read with content
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data' } });
+    let evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0);
+    // Second read fails
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'failed read must not trigger duplicate');
   });
 
   test('different session does not trigger duplicate reminder', async () => {
     const input = { filePath: '/a.ts' };
+    await before({ tool: 'read', sessionID: 'sA', input });
     await after({ tool: 'read', sessionID: 'sA', input, status: 'completed', result: { content: 'data' } });
     await before({ tool: 'read', sessionID: 'sB', input });
+    await after({ tool: 'read', sessionID: 'sB', input, status: 'completed', result: { content: 'data' } });
     const evt = makeContextEvent('sB');
     await context(evt);
     assert.equal(evt.system.length, 0);
@@ -293,6 +384,7 @@ describe('R2: read duplicate detection', () => {
 
   test('before hook does not set invented properties on event', async () => {
     const input = { filePath: '/a.ts' };
+    await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data' } });
     const evt = { tool: 'read', sessionID: 's1', input };
     await before(evt);
