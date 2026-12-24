@@ -270,8 +270,15 @@ fab-skills/
       buenas-practicas.md
       politica-despliegue.md
   memoria/             # Skill de memoria
+    SKILL.md
+    reference/
+      examples.md
+      learning-protocol.md
+      memory-model.md
   secret-discovery/    # Descubrimiento de accesos por ámbito
     SKILL.md
+    reference/
+      reference.md
   proyectos-tareas-cun/   # Skill de Proyectos y Tareas CUN
     SKILL.md
     reference/

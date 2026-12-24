@@ -68,7 +68,7 @@ function validate(rec) {
 // --- fixtures ---------------------------------------------------------------
 
 const valid = {
-  'access/environment': { repository: 'acme/payments-api', kind: 'access', verifiedAt: NOW, provider: 'environment', variable: 'DATABASE_URL' },
+  'access/environment': { repository: 'acme/payments-api', kind: 'access', verifiedAt: NOW, provider: 'environment', variable: 'DATABASE_URL', environment: 'dev' },
   'access/infisical':   { repository: 'acme/payments-api', kind: 'access', verifiedAt: NOW, provider: 'infisical', variable: 'STRIPE_KEY', storeProject: UUID, environment: 'production', path: '/secrets/payments' },
   'project':            { repository: 'acme/payments-api', kind: 'project', verifiedAt: NOW, workspace: 'acme-ws', project_id: UUID, identifier: 'payments-api' },
   'task':               { repository: 'acme/payments-api', kind: 'task', verifiedAt: NOW, workspace: 'acme-ws', project_id: UUID, identifier: 'payments-api', work_item_id: UUID2, key: 'PAY-123' },
@@ -78,13 +78,15 @@ const invalid = [
   ['extra credential field',    { ...valid['access/environment'], token: 'dummy' }],
   ['extra constructor field',   { ...valid['access/environment'], constructor: 'dummy' }],
   ['missing variable',          (({ variable, ...r }) => r)(valid['access/environment'])],
+  ['missing environment (env)', (({ environment, ...r }) => r)(valid['access/environment'])],
+  ['missing environment (infisical)', (({ environment, ...r }) => r)(valid['access/infisical'])],
   ['missing storeProject',      (({ storeProject, ...r }) => r)(valid['access/infisical'])],
   ['missing identifier',        (({ identifier, ...r }) => r)(valid['project'])],
   ['missing key',               (({ key, ...r }) => r)(valid['task'])],
   ['missing repository',        (({ repository, ...r }) => r)(valid['access/environment'])],
   ['missing verifiedAt',        (({ verifiedAt, ...r }) => r)(valid['access/environment'])],
-  ['mixed env+infisical',       { ...valid['access/environment'], storeProject: UUID, environment: 'prod', path: '/x' }],
-  ['mixed project+access',      { ...valid['project'], provider: 'environment', variable: 'API_KEY' }],
+  ['mixed env+infisical',       { ...valid['access/environment'], storeProject: UUID, path: '/x' }],
+  ['mixed project+access',      { ...valid['project'], provider: 'environment', variable: 'API_KEY', environment: 'dev' }],
   ['bad UUID storeProject',     { ...valid['access/infisical'], storeProject: 'not-a-uuid' }],
   ['bad UUID project_id',       { ...valid['project'], project_id: '550e8400-e29b-41d4-a716' }],
   ['bad UUID work_item_id',     { ...valid['task'], work_item_id: 'xyz-123' }],
@@ -121,6 +123,10 @@ test('explicit extra:token error', () => {
 test('explicit extra:constructor error', () => {
   const errs = validate({ ...valid['access/environment'], constructor: 'dummy' });
   assert.ok(errs.includes('extra:constructor'), `expected extra:constructor, got: ${errs.join(', ')}`);
+});
+
+test('access/environment with environment prod is valid', () => {
+  assert.deepEqual(validate({ ...valid['access/environment'], environment: 'production' }), []);
 });
 
 test('root path / is valid for infisical', () => {

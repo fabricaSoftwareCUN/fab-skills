@@ -23,9 +23,21 @@
     "name": {"type":"string","pattern":"^[a-zA-Z0-9_-]+$"}
   },
   "oneOf": [
-    {"properties":{"kind":{"const":"access"},"provider":{"const":"environment"}},"required":["provider","variable"],"maxProperties":5},
-    {"properties":{"kind":{"const":"access"},"provider":{"const":"infisical"}},"required":["provider","variable","storeProject","environment","path"],"maxProperties":8},
-    {"properties":{"kind":{"const":"project"}},"required":["workspace","project_id","identifier"],"maxProperties":6},
-    {"properties":{"kind":{"const":"task"}},"required":["workspace","project_id","identifier","work_item_id","key"],"maxProperties":8}
+    {
+      "properties":{"kind":{"const":"access"},"provider":{"const":"environment"},"variable":true,"environment":true},
+      "required":["provider","variable","environment"],"maxProperties":6
+    },
+    {
+      "properties":{"kind":{"const":"access"},"provider":{"const":"infisical"},"variable":true,"storeProject":true,"environment":true,"path":true},
+      "required":["provider","variable","storeProject","environment","path"],"maxProperties":8
+    },
+    {
+      "properties":{"kind":{"const":"project"},"workspace":true,"project_id":true,"identifier":true},
+      "required":["workspace","project_id","identifier"],"maxProperties":6
+    },
+    {
+      "properties":{"kind":{"const":"task"},"workspace":true,"project_id":true,"identifier":true,"work_item_id":true,"key":true},
+      "required":["workspace","project_id","identifier","work_item_id","key"],"maxProperties":8
+    }
   ]
 }

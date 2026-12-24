@@ -47,7 +47,7 @@ El contrato de `fab-skills` está en `specs/plane-secrets/contracts/reference.sc
 | `provider` | Origen del acceso: `environment` o `infisical`. |
 | `variable` | Nombre de la variable, sin valor. |
 | `storeProject` | Proyecto de Infisical (UUID). |
-| `environment` | Nombre del entorno. |
+| `environment` | Ambiente obligatorio para ambos proveedores de acceso. |
 | `path` | Ruta del secreto en Infisical. |
 | `workspace` | Workspace de Plane. |
 | `project_id` | UUID del proyecto de Plane. |
@@ -60,7 +60,7 @@ El contrato de `fab-skills` está en `specs/plane-secrets/contracts/reference.sc
 Escenario ficticio: el repositorio `fabrica/tienda-front` necesita la variable pública de entorno `NG_APP_API_URL`.
 
 1. Resuelves nombre (`NG_APP_API_URL`) y ámbito (`fabrica/tienda-front`, ambiente `dev`).
-2. Validas la referencia recordada. Existe una entrada `kind: access`, `provider: environment`, `variable: NG_APP_API_URL` para ese repositorio; coincide el ámbito y el proveedor.
+2. Validas la referencia recordada. Existe una entrada `kind: access`, `provider: environment`, `environment: dev`, `variable: NG_APP_API_URL` para ese repositorio; coincide el ámbito y el proveedor.
 3. Buscas de forma acotada en las variables de entorno del proceso. Si está, la usas sin imprimir su valor. Si falta, detienes el flujo y lo informas.
 4. Si la política indicara Infisical, la referencia sería `provider: infisical` con `storeProject`, `environment` y `path` completos, y recuperarías el valor nombrado sin volcar el almacén.
 

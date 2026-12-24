@@ -4,7 +4,9 @@ Contrato de metadatos no sensibles y reglas de resolución por repositorio. Solo
 
 ## Contrato
 
-El contrato cerrado vive en `specs/plane-secrets/contracts/reference.schema.json` en el catálogo. Cada entrada lleva los campos comunes y solo los de su variante.
+El contrato cerrado vive en `specs/plane-secrets/contracts/reference.schema.json` en el catálogo. Cada entrada lleva los campos comunes y solo los de su variante. Rechaza todo campo adicional (`additionalProperties: false`), valores de secretos y mezclas de variantes. Son exactamente 6 campos para entorno, 8 para Infisical, 6 para proyecto y 8 para tarea.
+
+Si validas con JSON Schema 2020-12, exige comprobación de formatos `uuid` y `date-time`. Con Ajv 2020 registra `ajv-formats` antes de compilar en modo estricto y activa `validateFormats`. Sin validador confirma los grupos hexadecimales 8-4-4-4-12 y la fecha real en UTC.
 
 ### Campos comunes
 
@@ -16,7 +18,7 @@ El contrato cerrado vive en `specs/plane-secrets/contracts/reference.schema.json
 
 Referencia de acceso no sensible.
 
-- `provider: environment`: requiere `variable`.
+- `provider: environment`: requiere `variable` y `environment`. Distingue desarrollo de producción incluso si el nombre coincide. Si desconoces el ambiente, acláralo antes de persistir.
 - `provider: infisical`: requiere `variable`, `storeProject`, `environment` y `path`.
 
 ### kind: project
