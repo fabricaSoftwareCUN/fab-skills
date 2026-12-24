@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.20.0] - Sin publicar
+
+### Agregado
+- Protocolo de implementación, aprendizaje y reanudación en un único Markdown, sin instalación.
+- Extensión opcional de OpenCode V2: `hooks`, `coder`, guía de copia por un agente y pruebas en Windows y Linux.
+
+### Modificado
+- `memoria` y `AGENTS_EJEMPLO.md`: recuperación por proyecto, evidencia, delegación acotada y protección de datos.
+
 ## [0.19.0] - 2026-11-30
 
 ### Agregado

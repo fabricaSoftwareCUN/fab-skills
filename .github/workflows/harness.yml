@@ -1,0 +1,28 @@
+name: Harness CI
+
+on:
+  push:
+    branches:
+      - feat/opencode-hooks
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        node-version: [24.18.0]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Run portable tests
+        run: node --test harness/portable.test.mjs harness/opencode/tests/hooks.test.mjs
