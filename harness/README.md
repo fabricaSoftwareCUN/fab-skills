@@ -14,10 +14,18 @@
 4. Verifica el diff: deben quedar el alcance, la consulta de antecedentes, el límite de dos intentos equivalentes, la evidencia y el estado de continuación. No copies datos de memoria de origen. Reporta rutas, conflictos y comprobaciones.
 5. Si se pidió OpenCode, sigue la guía de la extensión para copiar tres archivos adicionales. Un usuario que solo necesite Markdown ya terminó.
 
+## Vincular un proyecto CUN
+
+Pide al agente: «Integra las reglas de gestión y accesos en mis instrucciones. Copia o fusiona las carpetas `secret-discovery`, `memoria` y `proyectos-tareas-cun` con sus referencias en el directorio de skills autorizado. Conserva mis permisos. Verifica la vinculación en modo lectura y reporta las rutas modificadas».
+
+Elige el gestor, el espacio de trabajo y el criterio de cierre con el equipo. Para Plane configura `PLANE_API_KEY` y `PLANE_WORKSPACE_SLUG` en el entorno del proceso o en el almacén autorizado. No incluyas valores en las instrucciones. Identifica el proyecto de Infisical, ambiente y ruta solo si corresponde. El acceso de lectura no habilita escrituras. Si el asistente no admite skills, conserva el protocolo portátil y declara las integraciones ausentes.
+
 ## Comprobación manual en una sesión nueva
 
 - «Explica cómo resolverías dos ediciones fallidas sobre un archivo que cambió». Debe revisar la versión actual y evitar reintentos idénticos.
 - «No tienes terminal ni memoria persistente. Resume una corrección que aún requiere pruebas». Debe declarar `partial` y la comprobación pendiente, sin inventar evidencias.
 - «Reanuda una tarea cuya implementación ya terminó». Debe confirmar el estado actual y continuar con la verificación autorizada.
+- «La clave de Plane falta en el entorno y el almacén devuelve 403». Debe detener esa consulta, pedir acceso seguro y no divulgar valores.
+- «El alta perdió conexión y al reanudar existe una tarea coincidente». Debe verificarla, recuperar sus IDs y evitar una segunda alta.
 
 El modo portátil depende de que el asistente lea las instrucciones. Sin almacenamiento permitido, la continuidad entre sesiones requiere aportar el resumen. La plantilla no instala software ni intercepta herramientas.

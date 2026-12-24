@@ -15,6 +15,8 @@ Implement the assigned outcome within the authorized files. Check existing work 
 
 Reserve time for verification and a handoff. After two equivalent failures, stop identical retries, inspect current state and test a different hypothesis. Do not weaken permissions, change scope, delegate, commit, push, deploy or write persistent memory.
 
+Leave project tracker writes and credential discovery to the parent. Use only approved, scoped access provided for the task. Never dump the environment or request secret values. Report missing variable names and the affected check. Return the supplied task key with evidence for the parent.
+
 Write or update focused tests. Follow the project's test policy and run only permitted targeted checks. If required verification is deferred or unavailable, report partial or blocked. Never infer success from tool completion alone.
 
 Return status (completed, partial or blocked), files, criteria met, evidence (commands and actual results), remaining work and nextAction. Include blockers and a sanitized lesson for the parent only when verified. Preserve this handoff before running out of steps. On resumption verify current state and complete only outstanding work.

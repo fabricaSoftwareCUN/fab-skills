@@ -1,0 +1,53 @@
+# Referencia de descubrimiento de accesos
+
+Contrato de metadatos no sensibles y reglas de resolución por repositorio. Solo Markdown portátil: sin servicios, sin instalador y sin subagentes.
+
+## Contrato
+
+El contrato cerrado vive en `specs/plane-secrets/contracts/reference.schema.json` en el catálogo. Cada entrada lleva los campos comunes y solo los de su variante.
+
+### Campos comunes
+
+- `repository`: repositorio propietario en forma `propietario/nombre`.
+- `kind`: `access`, `project` o `task`.
+- `verifiedAt`: fecha real en UTC, `YYYY-MM-DDTHH:mm:ssZ`.
+
+### kind: access
+
+Referencia de acceso no sensible.
+
+- `provider: environment`: requiere `variable`.
+- `provider: infisical`: requiere `variable`, `storeProject`, `environment` y `path`.
+
+### kind: project
+
+Identidad real de un proyecto de Plane.
+
+- Requiere `workspace`, `project_id` y `identifier`.
+
+### kind: task
+
+Identidad real de una tarea de Plane vinculada a un proyecto.
+
+- Requiere `workspace`, `project_id`, `identifier`, `work_item_id` y `key`.
+
+## Ejemplo: conectar Plane
+
+1. Identifica los nombres en la configuración documentada o `.env.example`. Si se permite consultar un `.env` local, comprueba únicamente la presencia de esos nombres sin cargar ni ejecutar su contenido. En PowerShell usa `[bool]$env:PLANE_API_KEY` y en Bash `test -n "${PLANE_API_KEY:-}"`. Repite para `PLANE_WORKSPACE_SLUG`. La presencia no demuestra acceso.
+2. Si la política autoriza Infisical, confirma la instancia y organización con el equipo, el perfil activo y el proyecto enlazado. Revalida ambiente y carpeta; si hay varias coincidencias pide la ubicación lógica. No recorras toda la organización. Usa la operación de lectura por nombre del cliente compatible con la instancia. Restringe la consulta al proyecto, ambiente y carpeta confirmados; excluye importaciones, expansión y recursión. No ejecutes una orden que imprima la respuesta en la terminal.
+3. Entrega el valor dentro del proceso autorizado al cliente HTTPS mediante el encabezado `X-API-Key`. Desactiva trazas y redirecciones. Devuelve solo el resultado de `GET /api/v1/users/me/` y confirma acceso al espacio solicitado antes de guardar la referencia. Si no hay un canal seguro para consumir el secreto, pide la inyección externa y detente.
+4. Si falta la variable, pide configurarla fuera del chat. Ante 401 solicita revisar la sesión; ante 403 detente sin probar otros perfiles. Ante 404 comprueba ruta y compatibilidad de versiones en la documentación de la instancia antes de concluir que falta el secreto. Respeta la espera indicada ante 429.
+
+## Reglas de persistencia
+
+- Guarda y relee por repositorio. Reconcilia antes de escribir.
+- Separa los metadatos de acceso de los IDs de Plane.
+- No inventes IDs ni uses la memoria como autorización.
+
+## Continuidad
+
+Ante desconexión, conserva solo la continuidad local permitida y reconcilia contra el estado actual antes de escribir. El flujo funciona sin servicios, sin instalador y sin subagentes.
+
+## Límites
+
+No almacenes valores, identidades personales, direcciones con credenciales ni rutas privadas. Si la ubicación es sensible, omite la referencia completa y comunica el límite.

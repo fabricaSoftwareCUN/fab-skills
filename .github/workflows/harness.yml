@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/opencode-hooks
+      - feat/plane-secret-discovery
   pull_request:
     branches:
       - main
@@ -25,4 +26,4 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - name: Run portable tests
-        run: node --test harness/portable.test.mjs harness/opencode/tests/hooks.test.mjs
+        run: node --test harness/portable.test.mjs harness/opencode/tests/hooks.test.mjs harness/references.test.mjs
