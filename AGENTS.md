@@ -5,7 +5,7 @@
 - Para replicar el comportamiento en otro repositorio sigue `harness/README.md`. La plantilla mínima es `harness/AGENTS.md`. Conserva las instrucciones del destino y solicita autorización antes de cambiar una instalación global.
 - Mantén el protocolo portátil autocontenido: sin dependencias, rutas personales, necesidad de MCP o delegación. No versiones datos de memoria, credenciales ni configuraciones de usuario. Los componentes de OpenCode viven en `harness/opencode/`.
 - Cada skill vive en una carpeta de primer nivel con `SKILL.md` y, opcionalmente, `reference/`.
-- Skills distribuidas: `backend-nest-hexagonal-cun`, `doc-adk`, `front-angular-fab`, `google-adk-cun`, `memoria`, `proyectos-tareas-cun`, `qa-and-testing`, `spec-driven-dev`, `ux-design`.
+- Skills distribuidas: `backend-nest-hexagonal-cun`, `doc-adk`, `front-angular-fab`, `google-adk-cun`, `memoria`, `proyectos-tareas-cun`, `qa-and-testing`, `secret-discovery`, `spec-driven-dev`, `ux-design`.
 - `_template/` es plantilla local y no contenido final.
 - `specs/` contiene especificaciones de cambios y no es un skill.
 
@@ -29,4 +29,4 @@
 - Carpeta de referencias siempre en singular: `reference/`, nunca `references/`.
 - Frontmatter minimo: `name`, `description`, `license: MIT`.
 - Fecha de alineacion normativa: 2026-11-25. Las skills llevan copia integra de la normativa Outline con fecha de alineacion; si Outline cambia, actualizar las copias en las skills y en `AGENTS_EJEMPLO.md`.
-- El flujo `.github/workflows/harness.yml` valida el harness con Node 24.18.0 en Windows y Linux. Desde la raíz ejecuta `node --test harness/portable.test.mjs harness/opencode/tests/hooks.test.mjs`. Mantén la verificación manual del resto del catálogo.
+- El flujo `.github/workflows/harness.yml` valida el harness con Node 24.18.0 en Windows y Linux. Desde la raíz ejecuta `node --test harness/portable.test.mjs harness/opencode/tests/hooks.test.mjs harness/references.test.mjs`. Mantén la verificación manual del resto del catálogo.

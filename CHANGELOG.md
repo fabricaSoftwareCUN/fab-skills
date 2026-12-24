@@ -3,6 +3,8 @@
 ## [0.20.0] - Sin publicar
 
 ### Agregado
+- `secret-discovery`: búsqueda acotada de variables en el entorno e Infisical y memoria de referencias sin valores.
+- Gestión de Plane por el agente principal: vinculación de proyectos y tareas existentes, seguimiento autorizado y reanudación sin duplicados.
 - Protocolo de implementación, aprendizaje y reanudación en un único Markdown, sin instalación.
 - Extensión opcional de OpenCode V2: `hooks`, `coder`, guía de copia por un agente y pruebas en Windows y Linux.
 - Aviso de lectura repetida basado en el contenido de `output` o `content`, independiente de los metadatos de cada llamada.

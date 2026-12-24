@@ -10,6 +10,8 @@ Coleccion de skills para agentes de inteligencia artificial de los proyectos CUN
 
 Para adoptar el estándar institucional completo usa `AGENTS_EJEMPLO.md` y las skills aplicables. La [extensión opcional de OpenCode](harness/opencode/README.md) añade recordatorios automáticos y un `coder` con 75 pasos. `npx skills` distribuye las skills por separado.
 
+Para habilitar [gestión de tareas y accesos](harness/README.md#vincular-un-proyecto-cun), el principal identifica el proyecto de Plane, guarda en memoria sus IDs y los de las tareas vinculadas, y localiza variables en el entorno o Infisical. Las reglas se aplican al trabajar con el asistente; no hay sincronización en segundo plano. Las escrituras requieren autorización.
+
 ## Instalacion
 
 ```bash
@@ -74,6 +76,7 @@ Reglas de instalacion:
 | [front-angular-fab](./front-angular-fab/) | Skill principal del ecosistema Front Angular CUN. Arquitectura core/features/shared/layout, componentes standalone v22+, signals, interceptores HTTP funcionales, testing con Jest 30, Cypress 16 E2E, migracion Jasmine-a-Jest, mocking avanzado con Faker, y convenciones de codigo. Angular 22.3+, Node 26 LTS, TypeScript 6.0, ESLint 10 flat config. Angular CLI obligatorio (MCP `angular-cli` + `ng`). Environments generados con `npm run envs`. |
 | [google-adk-cun](./google-adk-cun/) | Guia sobre Google Agent Development Kit (ADK). Creacion de agentes, herramientas, modelos, callbacks, streaming, graphs, despliegue y arquitectura. `google-adk` 2.x, `google-agents-cli` 1.16+ y la suite `google-agents-cli-*` obligatorios. Incluye politica de despliegue CUN adaptada a agentes ADK. |
 | [memoria](./memoria/) | Recuperación de decisiones y aprendizaje técnico verificado por proyecto. |
+| [secret-discovery](./secret-discovery/) | Localiza variables en el entorno o Infisical y recuerda únicamente referencias verificadas. |
 | [proyectos-tareas-cun](./proyectos-tareas-cun/) | Administracion de workspaces en Plane (proyectos.cunapp.pro). Gestion de proyectos, work items, ciclos, modulos, paginas, epics y mas. Requiere `PLANE_API_KEY` y `PLANE_WORKSPACE_SLUG`. |
 | [qa-and-testing](./qa-and-testing/) | Protocolo de pruebas y calidad del codigo para proyectos CUN. Actua como Ingeniero de QA Senior y Arquitecto de Pruebas: genera pruebas, valida cobertura, documenta componentes y devuelve handoff estructurado al agente de desarrollo. Obligatorio al cerrar cada feature (gate de cierre) y antes de solicitar un PR (gate pre-PR). |
 | [spec-driven-dev](./spec-driven-dev/) | Guia de Spec-Driven Development (SDD) basada en GitHub Spec Kit. Flujo de 3 fases: Especificar, Planificar, Tareas. Obligatorio si la tarea modifica codigo existente, afecta a mas de un archivo, altera contratos o APIs, o introduce logica nueva; exige PRD, historia de usuario o especificacion antes de desarrollar. |
@@ -268,6 +271,14 @@ fab-skills/
       politica-despliegue.md
   memoria/             # Skill de memoria
     SKILL.md
+    reference/
+      examples.md
+      learning-protocol.md
+      memory-model.md
+  secret-discovery/    # Descubrimiento de accesos por ámbito
+    SKILL.md
+    reference/
+      reference.md
   proyectos-tareas-cun/   # Skill de Proyectos y Tareas CUN
     SKILL.md
     reference/

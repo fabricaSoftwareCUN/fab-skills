@@ -42,10 +42,14 @@ Tras la corrección, el principal verifica evidencia y registra la solución por
 
 El agente tiene 75 pasos como presupuesto inicial. La reserva para validar es una instrucción de trabajo. Si entrega `partial`, reanuda la sesión hija con el objetivo pendiente, la última evidencia y el siguiente paso permitido. `blocked` requiere resolver el impedimento. `completed` no equivale a autorización de publicación.
 
+## Accesos y tareas
+
+Sigue la [guía de vinculación](../README.md#vincular-un-proyecto-cun) en el agente principal. `hooks` no consulta Plane ni Infisical. Pasa al `coder` la clave de tarea, los criterios, los nombres de variables imprescindibles y la verificación permitida. Un subproceso puede heredar el entorno completo: si necesita aislamiento, usa un ejecutor con una lista explícita de variables permitidas y sin credenciales del gestor. Si no puedes garantizar el aislamiento exigido, detén la delegación.
+
 ## Validación de desarrollo
 
 ```sh
-node --test harness/portable.test.mjs harness/opencode/tests/hooks.test.mjs
+node --test harness/portable.test.mjs harness/opencode/tests/hooks.test.mjs harness/references.test.mjs
 ```
 
 Las pruebas usan Node 24.18.0 y contextos simulados. Consulta [Server Plugins](https://opencode.ai/docs/build/plugins/server/#hooks). Una comprobación con un modelo real puede consumir cuota y requiere autorización independiente.
