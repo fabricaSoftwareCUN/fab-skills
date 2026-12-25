@@ -63,16 +63,15 @@ function extractFABLessons(messages) {
     const idx = text.indexOf('FAB_LESSONS=');
     if (idx === -1) continue;
     const after = text.slice(idx + 'FAB_LESSONS='.length);
-    const match = after.match(/^([^\s]*)/);
-    const value = match ? match[1] : '';
-    if (!value) return [];
-    return value.split(',');
+    const match = after.match(/^([A-Za-z-]+(?:,[A-Za-z-]+)*)/);
+    if (!match) return [];
+    return match[1].split(',');
   }
   return [];
 }
 
 function sanitizeLine(text) {
-  return text.replace(/[\r\n]+/g, ' ');
+  return text.replace(/[\r\n\x0B\x0C\x85\u2028\u2029]+/g, ' ');
 }
 
 export class HooksCore {
@@ -114,7 +113,7 @@ export class HooksCore {
       }
       const safeName = sanitizeLine(name).slice(0, 40);
       const safeMessage = sanitizeLine(message).slice(0, 120);
-      this._logger(`[hooks] ${hookName}: ${safeName}: ${safeMessage}`);
+      this._logger(`[agent-lessons] ${hookName}: ${safeName}: ${safeMessage}`);
     } catch {}
   }
 
@@ -185,11 +184,15 @@ export class HooksCore {
     }
   }
 
-  _syncPendingFailureKeys(state) {
-    for (const key of state.pendingFailureKeys) {
-      if (!state.failures.has(key)) {
-        state.pendingFailureKeys.delete(key);
-      }
+  _addPendingFailureKey(state, key) {
+    if (state.pendingFailureKeys.has(key)) {
+      state.pendingFailureKeys.delete(key);
+    }
+    state.pendingFailureKeys.add(key);
+    while (state.pendingFailureKeys.size > this._maxPerBucket) {
+      const oldest = state.pendingFailureKeys.values().next().value;
+      if (oldest === undefined) break;
+      state.pendingFailureKeys.delete(oldest);
     }
   }
 
@@ -224,9 +227,8 @@ export class HooksCore {
       state.failures.set(key, rec);
       this._evict(state.failures);
       if (rec.consecutiveFailures >= 2) {
-        state.pendingFailureKeys.add(key);
+        this._addPendingFailureKey(state, key);
       }
-      this._syncPendingFailureKeys(state);
       if (isReadTool(tool)) {
         state.reads.delete(inputHash);
         if (state.duplicateReadCandidate === inputHash) {
@@ -249,9 +251,8 @@ export class HooksCore {
           state.failures.set(key, rec);
           this._evict(state.failures);
           if (rec.consecutiveFailures >= 2) {
-            state.pendingFailureKeys.add(key);
+            this._addPendingFailureKey(state, key);
           }
-          this._syncPendingFailureKeys(state);
           return;
         }
       }
@@ -308,7 +309,6 @@ export class HooksCore {
     }
 
     if (state) {
-      this._syncPendingFailureKeys(state);
       if (state.pendingFailureKeys.size > 0) {
         reminders.push(FAILURE_REMINDER);
         state.pendingFailureKeys.clear();

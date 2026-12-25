@@ -9,8 +9,8 @@ const root = join(__dirname, '..');
 const agentsPath = join(root, 'harness', 'AGENTS.md');
 const skillPath = join(root, 'memoria', 'SKILL.md');
 const coderPath = join(root, 'harness', 'opencode', 'agents', 'coder.md');
-const hooksIndexPath = join(root, 'harness', 'opencode', 'plugins', 'hooks', 'index.ts');
-const hooksCorePath = join(root, 'harness', 'opencode', 'plugins', 'hooks', 'core.ts');
+const pluginIndexPath = join(root, 'harness', 'opencode', 'plugins', 'agent-lessons', 'index.ts');
+const pluginCorePath = join(root, 'harness', 'opencode', 'plugins', 'agent-lessons', 'core.ts');
 
 // ---------------------------------------------------------------------------
 // harness/AGENTS.md — portable standalone Markdown
@@ -116,50 +116,50 @@ test('coder.md has no install scripts', () => {
 });
 
 // ---------------------------------------------------------------------------
-// harness/opencode/plugins/hooks/index.ts — plugin entry
+// harness/opencode/plugins/agent-lessons/index.ts — plugin entry
 // ---------------------------------------------------------------------------
 
-const hooksIndex = readFileSync(hooksIndexPath, 'utf8');
+const pluginIndex = readFileSync(pluginIndexPath, 'utf8');
 
-test('hooks/index.ts exists and is non-empty', () => {
-  assert.ok(hooksIndex.trim().length > 0, 'hooks/index.ts must not be empty');
+test('agent-lessons/index.ts exists and is non-empty', () => {
+  assert.ok(pluginIndex.trim().length > 0, 'agent-lessons/index.ts must not be empty');
 });
 
-test('hooks/index.ts defines a Plugin with id and setup', () => {
-  assert.match(hooksIndex, /Plugin\.define\s*\(/, 'must call Plugin.define');
-  assert.match(hooksIndex, /id:\s*['"]hooks['"]/, "must set plugin id to 'hooks'");
-  assert.match(hooksIndex, /async\s+setup\s*\(/, 'must define an async setup function');
-  assert.match(hooksIndex, /new\s+HooksCore\s*\(/, 'must instantiate HooksCore');
-  assert.match(hooksIndex, /core\.register\s*\(/, 'must call core.register');
-  assert.match(hooksIndex, /core\.dispose\s*\(/, 'must call core.dispose');
+test('agent-lessons/index.ts defines a Plugin with id and setup', () => {
+  assert.match(pluginIndex, /Plugin\.define\s*\(/, 'must call Plugin.define');
+  assert.match(pluginIndex, /id:\s*['"]agent-lessons['"]/, "must set plugin id to 'agent-lessons'");
+  assert.match(pluginIndex, /async\s+setup\s*\(/, 'must define an async setup function');
+  assert.match(pluginIndex, /new\s+HooksCore\s*\(/, 'must instantiate HooksCore');
+  assert.match(pluginIndex, /core\.register\s*\(/, 'must call core.register');
+  assert.match(pluginIndex, /core\.dispose\s*\(/, 'must call core.dispose');
 });
 
-test('hooks/index.ts has no install scripts', () => {
-  assert.doesNotMatch(hooksIndex, /npm install|npx install|pip install|brew install|apt-get|yarn add|pnpm add/i, 'hooks/index.ts must not require install scripts');
+test('agent-lessons/index.ts has no install scripts', () => {
+  assert.doesNotMatch(pluginIndex, /npm install|npx install|pip install|brew install|apt-get|yarn add|pnpm add/i, 'agent-lessons/index.ts must not require install scripts');
 });
 
 // ---------------------------------------------------------------------------
-// harness/opencode/plugins/hooks/core.ts — hooks logic
+// harness/opencode/plugins/agent-lessons/core.ts — hooks logic
 // ---------------------------------------------------------------------------
 
-const hooksCore = readFileSync(hooksCorePath, 'utf8');
+const pluginCore = readFileSync(pluginCorePath, 'utf8');
 
-test('hooks/core.ts exists and is non-empty', () => {
-  assert.ok(hooksCore.trim().length > 0, 'hooks/core.ts must not be empty');
+test('agent-lessons/core.ts exists and is non-empty', () => {
+  assert.ok(pluginCore.trim().length > 0, 'agent-lessons/core.ts must not be empty');
 });
 
-test('hooks/core.ts exports HooksCore class', () => {
-  assert.match(hooksCore, /export\s+class\s+HooksCore/, 'must export HooksCore class');
-  assert.match(hooksCore, /async\s+register\s*\(/, 'must define register method');
-  assert.match(hooksCore, /async\s+dispose\s*\(/, 'must define dispose method');
+test('agent-lessons/core.ts exports HooksCore class', () => {
+  assert.match(pluginCore, /export\s+class\s+HooksCore/, 'must export HooksCore class');
+  assert.match(pluginCore, /async\s+register\s*\(/, 'must define register method');
+  assert.match(pluginCore, /async\s+dispose\s*\(/, 'must define dispose method');
 });
 
-test('hooks/core.ts implements tool and session hooks', () => {
-  assert.match(hooksCore, /execute\.before/, 'must hook execute.before');
-  assert.match(hooksCore, /execute\.after/, 'must hook execute.after');
-  assert.match(hooksCore, /session\.hook\s*\(\s*['"]context['"]/, 'must hook session context');
+test('agent-lessons/core.ts implements tool and session hooks', () => {
+  assert.match(pluginCore, /execute\.before/, 'must hook execute.before');
+  assert.match(pluginCore, /execute\.after/, 'must hook execute.after');
+  assert.match(pluginCore, /session\.hook\s*\(\s*['"]context['"]/, 'must hook session context');
 });
 
-test('hooks/core.ts has no install scripts', () => {
-  assert.doesNotMatch(hooksCore, /npm install|npx install|pip install|brew install|apt-get|yarn add|pnpm add/i, 'hooks/core.ts must not require install scripts');
+test('agent-lessons/core.ts has no install scripts', () => {
+  assert.doesNotMatch(pluginCore, /npm install|npx install|pip install|brew install|apt-get|yarn add|pnpm add/i, 'agent-lessons/core.ts must not require install scripts');
 });
