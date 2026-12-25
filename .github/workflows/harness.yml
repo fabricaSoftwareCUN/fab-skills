@@ -1,10 +1,6 @@
 name: Harness CI
 
 on:
-  push:
-    branches:
-      - feat/opencode-hooks
-      - feat/plane-secret-discovery
   pull_request:
     branches:
       - main
