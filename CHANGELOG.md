@@ -12,6 +12,16 @@
 ### Modificado
 - `memoria` y `AGENTS_EJEMPLO.md`: recuperación por proyecto, evidencia, delegación acotada y protección de datos.
 
+### Corregido
+- `hooks`: el aviso de fallo repetido se emitía en cada llamada al modelo y no se apagaba hasta que la misma entrada terminaba bien. Ahora se emite una vez por cada fallo nuevo.
+- `hooks`: el marcador `FAB_LESSONS` se perdía al enviar un segundo mensaje a la sesión hija. Ahora rige el marcador más reciente y `FAB_LESSONS=none` lo retira.
+- `hooks`: con `edit-refresh` activo ya no se emite a la vez el aviso de lectura repetida, que pedía lo contrario.
+- `hooks`: los errores internos dejan una línea `[hooks]` acotada y sin contenido de la conversación, en lugar de descartarse en silencio.
+
+### Documentación
+- `harness/opencode/README.md`: tabla de avisos del plugin, origen del código de salida de `shell` en OpenCode 2.6.7 y guía para restringir las herramientas MCP de los subagentes, que heredan `*: allow`.
+- `specs/opencode-hooks`: requisito R7 con las correcciones.
+
 ## [0.19.0] - 2026-11-30
 
 ### Agregado

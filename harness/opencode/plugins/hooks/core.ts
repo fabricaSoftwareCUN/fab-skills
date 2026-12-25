@@ -60,10 +60,19 @@ function extractFABLessons(messages) {
     if (!msg || typeof msg !== 'object') continue;
     if (msg.role !== 'user') continue;
     const text = extractTextFromContent(msg.content);
-    const match = text.match(/FAB_LESSONS=([a-zA-Z-]+(?:,[a-zA-Z-]+)*)/);
-    return match ? match[1].split(',') : [];
+    const idx = text.indexOf('FAB_LESSONS=');
+    if (idx === -1) continue;
+    const after = text.slice(idx + 'FAB_LESSONS='.length);
+    const match = after.match(/^([^\s]*)/);
+    const value = match ? match[1] : '';
+    if (!value) return [];
+    return value.split(',');
   }
   return [];
+}
+
+function sanitizeLine(text) {
+  return text.replace(/[\r\n]+/g, ' ');
 }
 
 export class HooksCore {
@@ -75,6 +84,38 @@ export class HooksCore {
     this._states = new Map();
     this._registrations = [];
     this._disposed = false;
+    this._logger = typeof options.logger === 'function' ? options.logger : (line) => console.warn(line);
+    this._logCount = 0;
+    this._maxLogLines = 5;
+  }
+
+  _reportError(hookName, err) {
+    try {
+      if (this._logCount >= this._maxLogLines) return;
+      this._logCount++;
+      let name = 'Error';
+      let message = '';
+      if (err && typeof err === 'object') {
+        try {
+          if (typeof err.name === 'string') name = err.name;
+        } catch {
+          name = 'Error';
+        }
+        try {
+          if (typeof err.message === 'string') message = err.message;
+        } catch {
+          message = '';
+        }
+        if (!message) {
+          try { message = String(err); } catch { message = ''; }
+        }
+      } else {
+        try { message = String(err); } catch { message = ''; }
+      }
+      const safeName = sanitizeLine(name).slice(0, 40);
+      const safeMessage = sanitizeLine(message).slice(0, 120);
+      this._logger(`[hooks] ${hookName}: ${safeName}: ${safeMessage}`);
+    } catch {}
   }
 
   async register(ctx) {
@@ -86,11 +127,11 @@ export class HooksCore {
     const regs = [];
     try {
       if (ctx.tool?.hook) {
-        regs.push(await ctx.tool.hook('execute.before', (e) => this._onBefore(e).catch(() => {})));
-        regs.push(await ctx.tool.hook('execute.after', (e) => this._onAfter(e).catch(() => {})));
+        regs.push(await ctx.tool.hook('execute.before', (e) => this._onBefore(e).catch((err) => this._reportError('execute.before', err))));
+        regs.push(await ctx.tool.hook('execute.after', (e) => this._onAfter(e).catch((err) => this._reportError('execute.after', err))));
       }
       if (ctx.session?.hook) {
-        regs.push(await ctx.session.hook('context', (e) => this._onContext(e).catch(() => {})));
+        regs.push(await ctx.session.hook('context', (e) => this._onContext(e).catch((err) => this._reportError('context', err))));
       }
     } catch (err) {
       for (const r of regs) {
@@ -130,7 +171,7 @@ export class HooksCore {
         const oldest = this._states.keys().next().value;
         if (oldest !== undefined) this._states.delete(oldest);
       }
-      s = { failures: new Map(), reads: new Map() };
+      s = { failures: new Map(), reads: new Map(), pendingFailureKeys: new Set() };
       this._states.set(k, s);
     }
     return s;
@@ -141,6 +182,14 @@ export class HooksCore {
       const oldest = map.keys().next().value;
       if (oldest === undefined) break;
       map.delete(oldest);
+    }
+  }
+
+  _syncPendingFailureKeys(state) {
+    for (const key of state.pendingFailureKeys) {
+      if (!state.failures.has(key)) {
+        state.pendingFailureKeys.delete(key);
+      }
     }
   }
 
@@ -174,6 +223,10 @@ export class HooksCore {
       rec.consecutiveFailures += 1;
       state.failures.set(key, rec);
       this._evict(state.failures);
+      if (rec.consecutiveFailures >= 2) {
+        state.pendingFailureKeys.add(key);
+      }
+      this._syncPendingFailureKeys(state);
       if (isReadTool(tool)) {
         state.reads.delete(inputHash);
         if (state.duplicateReadCandidate === inputHash) {
@@ -195,11 +248,17 @@ export class HooksCore {
           rec.consecutiveFailures += 1;
           state.failures.set(key, rec);
           this._evict(state.failures);
+          if (rec.consecutiveFailures >= 2) {
+            state.pendingFailureKeys.add(key);
+          }
+          this._syncPendingFailureKeys(state);
           return;
         }
       }
 
-      state.failures.delete(`${tool}::${inputHash}`);
+      const key = `${tool}::${inputHash}`;
+      state.failures.delete(key);
+      state.pendingFailureKeys.delete(key);
 
       if (isReadTool(tool)) {
         const ch = contentDigest(event.result);
@@ -231,20 +290,7 @@ export class HooksCore {
     const state = this._states.get(this._key(sessionID));
     const reminders = [];
 
-    if (state) {
-      for (const [, rec] of state.failures) {
-        if (rec.consecutiveFailures >= 2) {
-          reminders.push(FAILURE_REMINDER);
-          break;
-        }
-      }
-
-      if (state.pendingDuplicateReminder) {
-        reminders.push(DUPLICATE_READ_REMINDER);
-        state.pendingDuplicateReminder = false;
-      }
-    }
-
+    let editRefreshActive = false;
     if (Array.isArray(messages)) {
       const lessonIDs = extractFABLessons(messages);
       const seen = new Set();
@@ -256,7 +302,23 @@ export class HooksCore {
           reminders.push(HINTS[id]);
           seen.add(id);
           count++;
+          if (id === 'edit-refresh') editRefreshActive = true;
         }
+      }
+    }
+
+    if (state) {
+      this._syncPendingFailureKeys(state);
+      if (state.pendingFailureKeys.size > 0) {
+        reminders.push(FAILURE_REMINDER);
+        state.pendingFailureKeys.clear();
+      }
+
+      if (state.pendingDuplicateReminder) {
+        if (!editRefreshActive) {
+          reminders.push(DUPLICATE_READ_REMINDER);
+        }
+        state.pendingDuplicateReminder = false;
       }
     }
 
