@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.20.0] - Sin publicar
+## [0.20.0] - 2026-12-25
 
 ### Agregado
 - `secret-discovery`: búsqueda acotada de variables en el entorno e Infisical y memoria de referencias sin valores.
