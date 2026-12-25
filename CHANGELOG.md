@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.21.0] - Sin publicar
+## [0.21.0] - 2026-12-25
 
 ### Modificado
 - El plugin `hooks` pasa a llamarse `agent-lessons`: cambian el directorio (`harness/opencode/plugins/agent-lessons/`), el `id` del plugin, el prefijo del diagnóstico (`[agent-lessons]`) y el archivo de pruebas. La guía, `AGENTS.md`, `AGENTS_EJEMPLO.md`, el flujo de CI y las pruebas portátiles usan el nombre nuevo. Una instalación que ya tenga `plugins/hooks` debe retirar ese directorio al adoptar `plugins/agent-lessons`, porque con ambos cargados cada aviso se emite dos veces.
