@@ -22,4 +22,4 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - name: Run portable tests
-        run: node --test harness/portable.test.mjs harness/opencode/tests/hooks.test.mjs harness/references.test.mjs
+        run: node --test harness/portable.test.mjs harness/opencode/tests/agent-lessons.test.mjs harness/references.test.mjs

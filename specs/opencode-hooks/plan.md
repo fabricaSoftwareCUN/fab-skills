@@ -9,3 +9,5 @@ R4: `coder.md` portable, independiente de proveedor. Comprobar precedencia con l
 R7: el aviso de fallo pasa de consultarse en cada `context` a un indicador pendiente por sesión que se arma en `execute.after` y se consume al emitirse. El marcador se busca del mensaje de usuario más reciente al más antiguo. Los errores de hook pasan por un informador acotado con `logger` inyectable. Las pruebas que fijaban el comportamiento anterior se reescriben, no se eliminan.
 
 R6: `harness/AGENTS.md` autocontenido para un único agente. Los recordatorios automáticos se sustituyen por instrucciones explícitas. Probar estructura y revisar manualmente el flujo sin herramientas opcionales.
+
+R8: renombrar con `git mv` para conservar el historial. El marcador se extrae con una expresión anclada al inicio del texto que sigue al literal. Los avisos de fallo pendientes pasan a un conjunto independiente del mapa de fallos, acotado por `maxEntriesPerBucket`. El saneado del diagnóstico usa una clase de caracteres con escapes Unicode explícitos, sin caracteres literales invisibles en el código fuente.

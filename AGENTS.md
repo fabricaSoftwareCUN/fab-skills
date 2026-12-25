@@ -29,4 +29,4 @@
 - Carpeta de referencias siempre en singular: `reference/`, nunca `references/`.
 - Frontmatter minimo: `name`, `description`, `license: MIT`.
 - Fecha de alineacion normativa: 2026-11-25. Las skills llevan copia integra de la normativa Outline con fecha de alineacion; si Outline cambia, actualizar las copias en las skills y en `AGENTS_EJEMPLO.md`.
-- El flujo `.github/workflows/harness.yml` valida el harness con Node 24.18.0 en Windows y Linux. Desde la raíz ejecuta `node --test harness/portable.test.mjs harness/opencode/tests/hooks.test.mjs harness/references.test.mjs`. Mantén la verificación manual del resto del catálogo.
+- El flujo `.github/workflows/harness.yml` valida el harness con Node 24.18.0 en Windows y Linux. Desde la raíz ejecuta `node --test harness/portable.test.mjs harness/opencode/tests/agent-lessons.test.mjs harness/references.test.mjs`. Mantén la verificación manual del resto del catálogo.

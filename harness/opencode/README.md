@@ -5,16 +5,16 @@ Para usar solo instrucciones, sigue [el modo portátil](../README.md). Esta exte
 ## Aplicación por un agente de IA
 
 1. Confirma el proyecto y el alcance. Usa como destino **`<proyecto>/.opencode/`** por defecto. Para alcance global autorizado usa la ruta que devuelve `opencode debug paths config`. Comprueba `opencode --version` y revisa que el código de origen sea de confianza: el plugin se ejecuta en el servidor.
-2. Compara los archivos de origen y destino antes de escribir. Revisa si `agents.coder` o `hooks` ya están definidos en `opencode.json` o `opencode.jsonc` del proyecto o globalmente. No imprimas sus contenidos. Evita rutas enlazadas que apunten fuera del alcance, configuraciones duplicadas y sobrescrituras. Si existe un `coder` personalizado, conserva el modelo, permisos y reglas más restrictivas; explica conflictos con `steps` y `system` antes de fusionar. Si no hay autorización para resolverlos, conserva el modo portátil.
+2. Compara los archivos de origen y destino antes de escribir. Revisa si `agents.coder` o `agent-lessons` ya están definidos en `opencode.json` o `opencode.jsonc` del proyecto o globalmente. No imprimas sus contenidos. Evita rutas enlazadas que apunten fuera del alcance, configuraciones duplicadas y sobrescrituras. Si existe un `coder` personalizado, conserva el modelo, permisos y reglas más restrictivas; explica conflictos con `steps` y `system` antes de fusionar. Si no hay autorización para resolverlos, conserva el modo portátil.
 3. Crea solo los directorios faltantes. Copia desde este catálogo o crea los archivos con el mismo contenido UTF-8 y saltos LF. Si son idénticos, omite la escritura.
 
 | Origen en `fab-skills` | Ruta relativa al destino |
 |---|---|
 | [harness/opencode/agents/coder.md](agents/coder.md) | `agents/coder.md` |
-| [harness/opencode/plugins/hooks/core.ts](plugins/hooks/core.ts) | `plugins/hooks/core.ts` |
-| [harness/opencode/plugins/hooks/index.ts](plugins/hooks/index.ts) | `plugins/hooks/index.ts` |
+| [harness/opencode/plugins/agent-lessons/core.ts](plugins/agent-lessons/core.ts) | `plugins/agent-lessons/core.ts` |
+| [harness/opencode/plugins/agent-lessons/index.ts](plugins/agent-lessons/index.ts) | `plugins/agent-lessons/index.ts` |
 
-4. Copia `core.ts` antes de `index.ts`. OpenCode descubre el directorio `plugins/hooks` automáticamente. No añadas otra entrada en JSONC ni copies las pruebas o el catálogo entero. Fusiona las reglas de memoria del perfil seleccionado en el archivo de instrucciones del proyecto si aún faltan.
+4. Copia `core.ts` antes de `index.ts`. OpenCode descubre el directorio `plugins/agent-lessons` automáticamente. No añadas otra entrada en JSONC ni copies las pruebas o el catálogo entero. Fusiona las reglas de memoria del perfil seleccionado en el archivo de instrucciones del proyecto si aún faltan.
 5. Desde el proyecto destino, comprueba los archivos y la configuración efectiva. Filtra la salida para informar solo del agente y del plugin correspondientes.
 
 ```sh
@@ -22,7 +22,9 @@ opencode debug agents
 opencode plugin list
 ```
 
-Confirma `coder` en modo `subagent` con `steps: 75` o el límite aprobado por el equipo. El listado de paquetes puede omitir plugins locales. Si ocurre, comprueba en un proceso aislado `opencode --standalone --print-logs --log-level debug api get /api/plugin` si aparece la carga de `plugins/hooks/index.ts` y si hay errores. No compartas los logs completos. La detección del archivo no prueba el comportamiento del modelo. Consulta [carga de plugins locales](https://opencode.ai/docs/plugins/). No reinicies servicios compartidos sin autorización.
+Confirma `coder` en modo `subagent` con `steps: 75` o el límite aprobado por el equipo. El listado de paquetes puede omitir plugins locales. Si ocurre, comprueba en un proceso aislado `opencode --standalone --print-logs --log-level debug api get /api/plugin` si aparece la carga de `plugins/agent-lessons/index.ts` y si hay errores. No compartas los logs completos. La detección del archivo no prueba el comportamiento del modelo. Consulta [carga de plugins locales](https://opencode.ai/docs/plugins/). No reinicies servicios compartidos sin autorización.
+
+> **Migración desde `plugins/hooks`:** si la instalación ya tiene el directorio `plugins/hooks`, retíralo al adoptar `plugins/agent-lessons`. Con ambos cargados, cada aviso se emite dos veces.
 
 ## Alcance y mantenimiento
 
@@ -44,7 +46,7 @@ Tras la corrección, el principal verifica evidencia y registra la solución por
 
 El agente tiene 75 pasos como presupuesto inicial. La reserva para validar es una instrucción de trabajo. Si entrega `partial`, reanuda la sesión hija con el objetivo pendiente, la última evidencia y el siguiente paso permitido. `blocked` requiere resolver el impedimento. `completed` no equivale a autorización de publicación.
 
-## Qué hace el plugin `hooks`
+## Qué hace el plugin `agent-lessons`
 
 | Situación | Aviso que recibe el modelo | Cuándo |
 |---|---|---|
@@ -56,7 +58,7 @@ Un comando de `shell` cuenta como fallo cuando termina con código distinto de c
 
 El estado es efímero y acotado: vive en memoria por ubicación y sesión, con un máximo de 100 sesiones y 50 entradas por tipo. El plugin no bloquea herramientas, no cambia permisos y no escribe en disco.
 
-Si un hook falla, la herramienta sigue su curso y el plugin escribe una línea `[hooks] <hook>: <error>: <mensaje>` con `console.warn`, hasta cinco por carga. La línea no contiene entradas, salidas ni mensajes de la conversación. Si esperabas un aviso y no llegó, busca `[hooks]` en la salida del servidor (`opencode --standalone --print-logs`).
+Si un hook falla, la herramienta sigue su curso y el plugin escribe una línea `[agent-lessons] <hook>: <error>: <mensaje>` con `console.warn`, hasta cinco por carga. La línea no contiene entradas, salidas ni mensajes de la conversación. Si esperabas un aviso y no llegó, busca `[agent-lessons]` en la salida del servidor (`opencode --standalone --print-logs`).
 
 ## Permisos de subagentes y herramientas MCP
 
@@ -96,12 +98,12 @@ Los servidores MCP deshabilitados también cuentan: al activarlos quedan permiti
 
 ## Accesos y tareas
 
-Sigue la [guía de vinculación](../README.md#vincular-un-proyecto-cun) en el agente principal. `hooks` no consulta Plane ni Infisical. Pasa al `coder` la clave de tarea, los criterios, los nombres de variables imprescindibles y la verificación permitida. Un subproceso puede heredar el entorno completo: si necesita aislamiento, usa un ejecutor con una lista explícita de variables permitidas y sin credenciales del gestor. Si no puedes garantizar el aislamiento exigido, detén la delegación.
+Sigue la [guía de vinculación](../README.md#vincular-un-proyecto-cun) en el agente principal. `agent-lessons` no consulta Plane ni Infisical. Pasa al `coder` la clave de tarea, los criterios, los nombres de variables imprescindibles y la verificación permitida. Un subproceso puede heredar el entorno completo: si necesita aislamiento, usa un ejecutor con una lista explícita de variables permitidas y sin credenciales del gestor. Si no puedes garantizar el aislamiento exigido, detén la delegación.
 
 ## Validación de desarrollo
 
 ```sh
-node --test harness/portable.test.mjs harness/opencode/tests/hooks.test.mjs harness/references.test.mjs
+node --test harness/portable.test.mjs harness/opencode/tests/agent-lessons.test.mjs harness/references.test.mjs
 ```
 
 Las pruebas usan Node 24.18.0 y contextos simulados. Consulta [Server Plugins](https://opencode.ai/docs/build/plugins/server/#hooks). Una comprobación con un modelo real puede consumir cuota y requiere autorización independiente.

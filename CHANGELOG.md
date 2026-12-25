@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.21.0] - Sin publicar
+
+### Modificado
+- El plugin `hooks` pasa a llamarse `agent-lessons`: cambian el directorio (`harness/opencode/plugins/agent-lessons/`), el `id` del plugin, el prefijo del diagnóstico (`[agent-lessons]`) y el archivo de pruebas. La guía, `AGENTS.md`, `AGENTS_EJEMPLO.md`, el flujo de CI y las pruebas portátiles usan el nombre nuevo. Una instalación que ya tenga `plugins/hooks` debe retirar ese directorio al adoptar `plugins/agent-lessons`, porque con ambos cargados cada aviso se emite dos veces.
+
+### Corregido
+- `agent-lessons`: los identificadores del marcador `FAB_LESSONS` son el prefijo más largo que cumple `[A-Za-z-]+(,[A-Za-z-]+)*` inmediatamente después del literal, de modo que `FAB_LESSONS=edit-refresh,validate-targeted.` activa los dos avisos y un prefijo vacío retira los anteriores.
+- `agent-lessons`: el aviso de fallo pendiente ya no depende de que el registro de fallos siga en memoria; que ese registro se desaloje por el límite de entradas no cancela el aviso. Solo lo cancelan el éxito de esa misma entrada o su emisión, y el conjunto de avisos pendientes está acotado por el mismo límite de entradas.
+- `agent-lessons`: el diagnóstico sustituye por un espacio cualquier secuencia de terminadores de línea (CR, LF, VT, FF, NEL, U+2028 y U+2029), no solo CR y LF.
+
 ## [0.20.0] - 2026-12-25
 
 ### Agregado

@@ -2,7 +2,7 @@ import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 
-const { HooksCore } = await import('../plugins/hooks/core.ts');
+const { HooksCore } = await import('../plugins/agent-lessons/core.ts');
 
 function makeFakeCtx(overrides = {}) {
   const registrations = [];
@@ -60,13 +60,13 @@ describe('registration and lifecycle', () => {
     assert.ok(findHook(registrations, 'session', 'context'));
   });
 
-  test('plugin id is hooks', async () => {
+  test('plugin id is agent-lessons', async () => {
     const { readFileSync } = await import('node:fs');
     const { fileURLToPath } = await import('node:url');
     const { dirname, join } = await import('node:path');
     const __dirname = dirname(fileURLToPath(import.meta.url));
-    const src = readFileSync(join(__dirname, '../plugins/hooks/index.ts'), 'utf8');
-    assert.ok(src.includes("id: 'hooks'"), 'plugin id must be hooks');
+    const src = readFileSync(join(__dirname, '../plugins/agent-lessons/index.ts'), 'utf8');
+    assert.ok(src.includes("id: 'agent-lessons'"), 'plugin id must be agent-lessons');
   });
 
   test('register cleans up partial registrations on failure', async () => {
@@ -649,6 +649,81 @@ describe('R3: FAB_LESSONS extraction', () => {
     assert.ok(texts.includes('Re-read the file'), 'CRLF split marker must match edit-refresh');
   });
 
+  test('R8.3: trailing period after identifiers is ignored', async () => {
+    const evt = makeContextEvent('s1', [userMsg('FAB_LESSONS=edit-refresh,validate-targeted.')]);
+    await context(evt);
+    const texts = evt.system.map((p) => p.text).join('\n');
+    assert.ok(texts.includes('Re-read the file'), 'edit-refresh hint must be emitted');
+    assert.ok(texts.includes('project test policy'), 'validate-targeted hint must be emitted');
+  });
+
+  test('R8.3: marker wrapped in backticks yields both hints', async () => {
+    const evt = makeContextEvent('s1', [userMsg('Usa `FAB_LESSONS=edit-refresh,validate-targeted` ahora.')]);
+    await context(evt);
+    const texts = evt.system.map((p) => p.text).join('\n');
+    assert.ok(texts.includes('Re-read the file'), 'edit-refresh hint must be emitted');
+    assert.ok(texts.includes('project test policy'), 'validate-targeted hint must be emitted');
+  });
+
+  test('R8.3: FAB_LESSONS=. yields none and retires earlier marker', async () => {
+    const evt = makeContextEvent('s1', [
+      userMsg('First. FAB_LESSONS=edit-refresh'),
+      userMsg('Second. FAB_LESSONS=.'),
+    ]);
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'FAB_LESSONS=. must yield no hints and retire the earlier marker');
+  });
+
+  test('R8.3: FAB_LESSONS= followed by punctuation yields none and retires earlier marker', async () => {
+    const evt = makeContextEvent('s1', [
+      userMsg('First. FAB_LESSONS=edit-refresh'),
+      userMsg('Second. FAB_LESSONS=!'),
+    ]);
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'FAB_LESSONS=! must yield no hints and retire the earlier marker');
+  });
+
+  test('R8.3: trailing double quote is ignored', async () => {
+    const evt = makeContextEvent('s1', [userMsg('FAB_LESSONS=edit-refresh,validate-targeted"')]);
+    await context(evt);
+    const texts = evt.system.map((p) => p.text).join('\n');
+    assert.ok(texts.includes('Re-read the file'), 'edit-refresh hint must be emitted');
+    assert.ok(texts.includes('project test policy'), 'validate-targeted hint must be emitted');
+  });
+
+  test('R8.3: trailing single quote is ignored', async () => {
+    const evt = makeContextEvent('s1', [userMsg("FAB_LESSONS=edit-refresh,validate-targeted'")]);
+    await context(evt);
+    const texts = evt.system.map((p) => p.text).join('\n');
+    assert.ok(texts.includes('Re-read the file'), 'edit-refresh hint must be emitted');
+    assert.ok(texts.includes('project test policy'), 'validate-targeted hint must be emitted');
+  });
+
+  test('R8.3: trailing closing parenthesis is ignored', async () => {
+    const evt = makeContextEvent('s1', [userMsg('FAB_LESSONS=edit-refresh,validate-targeted)')]);
+    await context(evt);
+    const texts = evt.system.map((p) => p.text).join('\n');
+    assert.ok(texts.includes('Re-read the file'), 'edit-refresh hint must be emitted');
+    assert.ok(texts.includes('project test policy'), 'validate-targeted hint must be emitted');
+  });
+
+  test('R8.3: trailing comma yields only the first identifier', async () => {
+    const evt = makeContextEvent('s1', [userMsg('FAB_LESSONS=edit-refresh,.')]);
+    await context(evt);
+    const texts = evt.system.map((p) => p.text).join('\n');
+    assert.ok(texts.includes('Re-read the file'), 'edit-refresh hint must be emitted');
+    assert.ok(!texts.includes('project test policy'), 'validate-targeted must not be emitted after a trailing comma');
+  });
+
+  test('R8.3: leading comma yields none and retires earlier marker', async () => {
+    const evt = makeContextEvent('s1', [
+      userMsg('First. FAB_LESSONS=edit-refresh'),
+      userMsg('Second. FAB_LESSONS=,edit-refresh'),
+    ]);
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'FAB_LESSONS=,edit-refresh must yield no hints and retire the earlier marker');
+  });
+
   test('angular-integer hint mentions Validators.integer', async () => {
     const evt = makeContextEvent('s1', [userMsg('FAB_LESSONS=angular-integer')]);
     await context(evt);
@@ -777,7 +852,7 @@ describe('R7.4: bounded diagnostics reporter', () => {
       await before(badEvent);
     });
     assert.equal(lines.length, 1);
-    assert.ok(lines[0].startsWith('[hooks] execute.before: Error: boom'), 'line must be formatted as [hooks] <hook>: <name>: <message>');
+    assert.ok(lines[0].startsWith('[agent-lessons] execute.before: Error: boom'), 'line must be formatted as [agent-lessons] <hook>: <name>: <message>');
   });
 
   test('logged line contains no tool input or message content', async () => {
@@ -877,7 +952,7 @@ describe('R7.4: bounded diagnostics reporter', () => {
       await after(badEvent);
     });
     assert.equal(lines.length, 1);
-    assert.ok(lines[0].startsWith('[hooks] execute.after: Error: after boom'));
+    assert.ok(lines[0].startsWith('[agent-lessons] execute.after: Error: after boom'));
   });
 
   test('context hook error also reported', async () => {
@@ -892,7 +967,7 @@ describe('R7.4: bounded diagnostics reporter', () => {
       await context(badEvent);
     });
     assert.equal(lines.length, 1);
-    assert.ok(lines[0].startsWith('[hooks] context: Error: ctx boom'));
+    assert.ok(lines[0].startsWith('[agent-lessons] context: Error: ctx boom'));
   });
 
   test('null-prototype error does not break hook', async () => {
@@ -908,7 +983,7 @@ describe('R7.4: bounded diagnostics reporter', () => {
       await before(badEvent);
     });
     assert.equal(lines.length, 1);
-    assert.ok(lines[0].startsWith('[hooks] execute.before:'), 'must log even for null-prototype errors');
+    assert.ok(lines[0].startsWith('[agent-lessons] execute.before:'), 'must log even for null-prototype errors');
   });
 
   test('error with throwing message getter does not break hook', async () => {
@@ -926,7 +1001,189 @@ describe('R7.4: bounded diagnostics reporter', () => {
       await before(badEvent);
     });
     assert.equal(lines.length, 1);
-    assert.ok(lines[0].startsWith('[hooks] execute.before:'), 'must log even when getters throw');
+    assert.ok(lines[0].startsWith('[agent-lessons] execute.before:'), 'must log even when getters throw');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// R8.4: pending failure reminder survives eviction and bounded pending set
+// ---------------------------------------------------------------------------
+
+describe('R8.4: pending failure reminder survives eviction', () => {
+  test('pending reminder survives eviction of failure record', async () => {
+    const core = new HooksCore({ maxEntriesPerBucket: 3 });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const after = findHook(registrations, 'tool', 'execute.after');
+    const context = findHook(registrations, 'session', 'context');
+
+    const input = { filePath: '/a.ts' };
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+
+    for (let i = 0; i < 4; i++) {
+      await after({ tool: 'read', sessionID: 's1', input: { filePath: `/other-${i}.ts` }, status: 'error', error: { type: 'x' } });
+    }
+
+    const evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 1, 'reminder must be emitted even when failure record was evicted');
+    assert.ok(evt.system[0].text.includes('failed multiple times'));
+  });
+
+  test('success of same input after eviction still cancels pending reminder', async () => {
+    const core = new HooksCore({ maxEntriesPerBucket: 3 });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const after = findHook(registrations, 'tool', 'execute.after');
+    const context = findHook(registrations, 'session', 'context');
+
+    const input = { filePath: '/a.ts' };
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+
+    for (let i = 0; i < 4; i++) {
+      await after({ tool: 'read', sessionID: 's1', input: { filePath: `/other-${i}.ts` }, status: 'error', error: { type: 'x' } });
+    }
+
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'ok' } });
+    const evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'success of same input must cancel pending reminder even after eviction');
+  });
+
+  test('reminder emitted exactly once when pending keys exceed the bound', async () => {
+    const core = new HooksCore({ maxEntriesPerBucket: 3 });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const after = findHook(registrations, 'tool', 'execute.after');
+    const context = findHook(registrations, 'session', 'context');
+
+    for (let i = 0; i < 5; i++) {
+      const input = { filePath: `/f-${i}.ts` };
+      await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+      await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    }
+
+    const evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 1, 'reminder must be emitted exactly once even when pending keys exceed the bound');
+    assert.ok(evt.system[0].text.includes('failed multiple times'));
+  });
+
+  test('dropped oldest keys do not emit once every retained key succeeds', async () => {
+    const core = new HooksCore({ maxEntriesPerBucket: 3 });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const after = findHook(registrations, 'tool', 'execute.after');
+    const context = findHook(registrations, 'session', 'context');
+
+    const inputs = [];
+    for (let i = 0; i < 5; i++) {
+      const input = { filePath: `/f-${i}.ts` };
+      inputs.push(input);
+      await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+      await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    }
+
+    // The 3 newest keys are f-2, f-3, f-4. The 2 oldest (f-0, f-1) were dropped.
+    // Succeed the 3 retained keys.
+    for (let i = 2; i < 5; i++) {
+      await after({ tool: 'read', sessionID: 's1', input: inputs[i], status: 'completed', result: { content: 'ok' } });
+    }
+
+    const evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'no reminder must be emitted when every retained key succeeded and the rest were dropped');
+  });
+
+  test('when every retained key succeeds no reminder is emitted', async () => {
+    const core = new HooksCore({ maxEntriesPerBucket: 3 });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const after = findHook(registrations, 'tool', 'execute.after');
+    const context = findHook(registrations, 'session', 'context');
+
+    const inputs = [];
+    for (let i = 0; i < 3; i++) {
+      const input = { filePath: `/f-${i}.ts` };
+      inputs.push(input);
+      await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+      await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    }
+
+    for (let i = 0; i < 3; i++) {
+      await after({ tool: 'read', sessionID: 's1', input: inputs[i], status: 'completed', result: { content: 'ok' } });
+    }
+
+    const evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'no reminder must be emitted when every retained key succeeded');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// R8.5: diagnostic sanitising
+// ---------------------------------------------------------------------------
+
+describe('R8.5: diagnostic sanitising', () => {
+  test('diagnostic line sanitizes U+2028, U+2029, U+0085, VT and FF', async () => {
+    const lines = [];
+    const core = new HooksCore({ logger: (line) => lines.push(line) });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const before = findHook(registrations, 'tool', 'execute.before');
+
+    const weird = 'a\u2028b\u2029c\u0085d\u000Be\u000Cf';
+    const badEvent = { get tool() { throw new Error(weird); } };
+    await assert.doesNotReject(async () => {
+      await before(badEvent);
+    });
+    assert.equal(lines.length, 1);
+    assert.ok(!lines[0].includes('\u2028'), 'logged line must not contain U+2028');
+    assert.ok(!lines[0].includes('\u2029'), 'logged line must not contain U+2029');
+    assert.ok(!lines[0].includes('\u0085'), 'logged line must not contain U+0085');
+    assert.ok(!lines[0].includes('\u000B'), 'logged line must not contain VT');
+    assert.ok(!lines[0].includes('\u000C'), 'logged line must not contain FF');
+    assert.ok(lines[0].includes('a b c d e f'), 'line terminators must be replaced with spaces');
+  });
+
+  test('mixed run of line terminators collapses to a single space', async () => {
+    const lines = [];
+    const core = new HooksCore({ logger: (line) => lines.push(line) });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const before = findHook(registrations, 'tool', 'execute.before');
+
+    const mixed = 'x\u2028\u2029\u0085\u000B\u000C\r\ny';
+    const badEvent = { get tool() { throw new Error(mixed); } };
+    await assert.doesNotReject(async () => {
+      await before(badEvent);
+    });
+    assert.equal(lines.length, 1);
+    assert.ok(lines[0].includes('x y'), 'adjacent line terminators must collapse to a single space');
+    assert.ok(!lines[0].includes('x  y'), 'must not produce double spaces from adjacent terminators');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// R8.1: diagnostic prefix
+// ---------------------------------------------------------------------------
+
+describe('R8.1: diagnostic prefix', () => {
+  test('diagnostic line starts with [agent-lessons] ', async () => {
+    const lines = [];
+    const core = new HooksCore({ logger: (line) => lines.push(line) });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const before = findHook(registrations, 'tool', 'execute.before');
+
+    const badEvent = { get tool() { throw new Error('boom'); } };
+    await assert.doesNotReject(async () => {
+      await before(badEvent);
+    });
+    assert.equal(lines.length, 1);
+    assert.ok(lines[0].startsWith('[agent-lessons] '), 'diagnostic line must start with [agent-lessons] ');
   });
 });
 
