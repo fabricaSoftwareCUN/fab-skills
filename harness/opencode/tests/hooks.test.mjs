@@ -150,11 +150,14 @@ describe('R2: failure tracking', () => {
     assert.equal(evt.system.length, 0);
   });
 
-  test('recovery clears failure state', async () => {
+  test('recovery clears failure state and getState returns zero', async () => {
     const input = { filePath: '/a.ts' };
+    const inputHash = digest(JSON.stringify(input));
     await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
     await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'ok' } });
+    const st = core.getState('s1', 'read', inputHash);
+    assert.equal(st.consecutiveFailures, 0, 'getState must return 0 after recovery');
     const evt = makeContextEvent('s1');
     await context(evt);
     assert.equal(evt.system.length, 0);
@@ -187,11 +190,14 @@ describe('R2: failure tracking', () => {
     assert.equal(evt.system.length, 1);
   });
 
-  test('shell exit 0 resets failures', async () => {
+  test('shell exit 0 resets failures and getState returns zero', async () => {
     const input = { command: 'npm test' };
+    const inputHash = digest(JSON.stringify(input));
     await after({ tool: 'bash', sessionID: 's1', input, status: 'completed', result: { content: '', metadata: { exitCode: 1 } } });
     await after({ tool: 'bash', sessionID: 's1', input, status: 'completed', result: { content: '', metadata: { exitCode: 1 } } });
     await after({ tool: 'bash', sessionID: 's1', input, status: 'completed', result: { content: '', metadata: { exitCode: 0 } } });
+    const st = core.getState('s1', 'bash', inputHash);
+    assert.equal(st.consecutiveFailures, 0, 'getState must return 0 after shell exit 0');
     const evt = makeContextEvent('s1');
     await context(evt);
     assert.equal(evt.system.length, 0);
@@ -199,15 +205,12 @@ describe('R2: failure tracking', () => {
 
   test('shell unknown exit does not count as 0 or clear failures', async () => {
     const input = { command: 'npm test' };
-    // Two failures first
     await after({ tool: 'bash', sessionID: 's1', input, status: 'completed', result: { content: '', metadata: { exitCode: 1 } } });
     await after({ tool: 'bash', sessionID: 's1', input, status: 'completed', result: { content: '', metadata: { exitCode: 1 } } });
-    // Unknown exit: should NOT clear
     await after({ tool: 'bash', sessionID: 's1', input, status: 'completed', result: { content: 'done' } });
     let evt = makeContextEvent('s1');
     await context(evt);
     assert.equal(evt.system.length, 1, 'unknown exit must not clear failures');
-    // Now exit 0: should clear
     await after({ tool: 'bash', sessionID: 's1', input, status: 'completed', result: { content: '', metadata: { exitCode: 0 } } });
     evt = makeContextEvent('s1');
     await context(evt);
@@ -221,6 +224,117 @@ describe('R2: failure tracking', () => {
     const evt = makeContextEvent('sB');
     await context(evt);
     assert.equal(evt.system.length, 0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// R7.1: failure reminder emitted once per arming failure
+// ---------------------------------------------------------------------------
+
+describe('R7.1: failure reminder once per arming failure', () => {
+  let core, before, after, context;
+
+  beforeEach(async () => {
+    core = new HooksCore();
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    before = findHook(registrations, 'tool', 'execute.before');
+    after = findHook(registrations, 'tool', 'execute.after');
+    context = findHook(registrations, 'session', 'context');
+  });
+
+  test('reminder emitted once after second failure', async () => {
+    const input = { filePath: '/a.ts' };
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    const evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 1);
+    assert.ok(evt.system[0].text.includes('failed multiple times'));
+  });
+
+  test('not emitted again on later context call without new failure', async () => {
+    const input = { filePath: '/a.ts' };
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    let evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 1);
+    evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'must not repeat without a new failure');
+  });
+
+  test('not emitted after unrelated successful call', async () => {
+    const input = { filePath: '/a.ts' };
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    let evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 1);
+    await after({ tool: 'read', sessionID: 's1', input: { filePath: '/other.ts' }, status: 'completed', result: { content: 'ok' } });
+    evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'unrelated success must not re-emit reminder');
+  });
+
+  test('success of different input does not cancel pending reminder', async () => {
+    const inputA = { filePath: '/a.ts' };
+    const inputB = { filePath: '/b.ts' };
+    await after({ tool: 'read', sessionID: 's1', input: inputA, status: 'error', error: { type: 'x' } });
+    await after({ tool: 'read', sessionID: 's1', input: inputA, status: 'error', error: { type: 'x' } });
+    await after({ tool: 'read', sessionID: 's1', input: inputB, status: 'completed', result: { content: 'ok' } });
+    const evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 1, 'success of different input must not cancel pending reminder');
+    assert.ok(evt.system[0].text.includes('failed multiple times'));
+  });
+
+  test('success of same input cancels pending reminder', async () => {
+    const input = { filePath: '/a.ts' };
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'ok' } });
+    const evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'success of same input must cancel pending reminder');
+  });
+
+  test('emitted again after third failure of same input', async () => {
+    const input = { filePath: '/a.ts' };
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    let evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 1);
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 1, 'third failure must re-arm the reminder');
+    assert.ok(evt.system[0].text.includes('failed multiple times'));
+  });
+
+  test('fail fail context success fail context yields zero reminders on last context', async () => {
+    const input = { filePath: '/a.ts' };
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    let evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 1, 'first context emits reminder');
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'ok' } });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'single failure after recovery does not reach threshold');
+  });
+
+  test('getState still reports consecutiveFailures', async () => {
+    const input = { filePath: '/a.ts' };
+    const inputHash = digest(JSON.stringify(input));
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
+    const st = core.getState('s1', 'read', inputHash);
+    assert.equal(st.consecutiveFailures, 2);
   });
 });
 
@@ -242,13 +356,11 @@ describe('R2: read duplicate detection', () => {
 
   test('identical content with differing metadata yields reminder on second read', async () => {
     const input = { filePath: '/a.ts' };
-    // First read
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data', metadata: { ts: 100 } } });
     let evt = makeContextEvent('s1');
     await context(evt);
     assert.equal(evt.system.length, 0, 'no reminder after first read');
-    // Second read with same content, different metadata
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data', metadata: { ts: 200 } } });
     evt = makeContextEvent('s1');
@@ -259,19 +371,16 @@ describe('R2: read duplicate detection', () => {
 
   test('changed content yields none on second, reminder on third', async () => {
     const input = { filePath: '/a.ts' };
-    // First read: A
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'A' } });
     let evt = makeContextEvent('s1');
     await context(evt);
     assert.equal(evt.system.length, 0);
-    // Second read: B (changed)
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'B' } });
     evt = makeContextEvent('s1');
     await context(evt);
     assert.equal(evt.system.length, 0, 'no reminder when content changes');
-    // Third read: B again (same as second)
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'B' } });
     evt = makeContextEvent('s1');
@@ -282,13 +391,11 @@ describe('R2: read duplicate detection', () => {
 
   test('identical output with differing metadata yields reminder on second read', async () => {
     const input = { filePath: '/a.ts' };
-    // First read
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { output: 'data', metadata: { ts: 100 } } });
     let evt = makeContextEvent('s1');
     await context(evt);
     assert.equal(evt.system.length, 0);
-    // Second read with same output, different metadata
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { output: 'data', metadata: { ts: 200 } } });
     evt = makeContextEvent('s1');
@@ -299,19 +406,16 @@ describe('R2: read duplicate detection', () => {
 
   test('changed output yields none on second, reminder on third', async () => {
     const input = { filePath: '/a.ts' };
-    // First read: v1
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { output: 'v1' } });
     let evt = makeContextEvent('s1');
     await context(evt);
     assert.equal(evt.system.length, 0);
-    // Second read: v2 (changed)
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { output: 'v2' } });
     evt = makeContextEvent('s1');
     await context(evt);
     assert.equal(evt.system.length, 0, 'no reminder when output changes');
-    // Third read: v2 again
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { output: 'v2' } });
     evt = makeContextEvent('s1');
@@ -324,13 +428,11 @@ describe('R2: read duplicate detection', () => {
     const input = { filePath: '/a.ts' };
     const arr1 = [{ type: 'text', text: 'hello' }];
     const arr2 = [{ type: 'text', text: 'hello' }];
-    // First read
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: arr1, metadata: { ts: 1 } } });
     let evt = makeContextEvent('s1');
     await context(evt);
     assert.equal(evt.system.length, 0);
-    // Second read with same array content, different metadata
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: arr2, metadata: { ts: 2 } } });
     evt = makeContextEvent('s1');
@@ -341,13 +443,11 @@ describe('R2: read duplicate detection', () => {
 
   test('missing payload yields no duplicate notice', async () => {
     const input = { filePath: '/a.ts' };
-    // First read with content
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data' } });
     let evt = makeContextEvent('s1');
     await context(evt);
     assert.equal(evt.system.length, 0);
-    // Second read with missing payload
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { metadata: { ts: 1 } } });
     evt = makeContextEvent('s1');
@@ -357,13 +457,11 @@ describe('R2: read duplicate detection', () => {
 
   test('failed read yields no duplicate notice', async () => {
     const input = { filePath: '/a.ts' };
-    // First read with content
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data' } });
     let evt = makeContextEvent('s1');
     await context(evt);
     assert.equal(evt.system.length, 0);
-    // Second read fails
     await before({ tool: 'read', sessionID: 's1', input });
     await after({ tool: 'read', sessionID: 's1', input, status: 'error', error: { type: 'x' } });
     evt = makeContextEvent('s1');
@@ -431,6 +529,17 @@ describe('R3: FAB_LESSONS extraction', () => {
     assert.equal(evt.system.length, 0);
   });
 
+  test('user marker followed by later assistant marker keeps user hint', async () => {
+    const evt = makeContextEvent('s1', [
+      userMsg('FAB_LESSONS=edit-refresh'),
+      { role: 'assistant', content: [{ type: 'text', text: 'FAB_LESSONS=typeorm-nullable' }] },
+    ]);
+    await context(evt);
+    const texts = evt.system.map((p) => p.text).join('\n');
+    assert.ok(texts.includes('Re-read the file'), 'user marker hint must be emitted');
+    assert.ok(!texts.includes('explicit database column type'), 'assistant marker must be ignored');
+  });
+
   test('latest user message supersedes older marker', async () => {
     const evt = makeContextEvent('s1', [
       userMsg('First. FAB_LESSONS=edit-refresh'),
@@ -442,13 +551,50 @@ describe('R3: FAB_LESSONS extraction', () => {
     assert.ok(texts.includes('explicit database column type'));
   });
 
-  test('unmarked latest user message yields no hints even if older has marker', async () => {
+  test('unmarked latest user message preserves older marker', async () => {
     const evt = makeContextEvent('s1', [
       userMsg('First. FAB_LESSONS=edit-refresh'),
       userMsg('Second. No marker here.'),
     ]);
     await context(evt);
-    assert.equal(evt.system.length, 0, 'unmarked latest user must suppress older marker');
+    const texts = evt.system.map((p) => p.text).join('\n');
+    assert.ok(texts.includes('Re-read the file'), 'older marker must still apply when latest user message is unmarked');
+  });
+
+  test('FAB_LESSONS=none clears hints', async () => {
+    const evt = makeContextEvent('s1', [
+      userMsg('First. FAB_LESSONS=edit-refresh'),
+      userMsg('Second. FAB_LESSONS=none'),
+    ]);
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'FAB_LESSONS=none must yield no hints');
+  });
+
+  test('FAB_LESSONS= empty value clears hints', async () => {
+    const evt = makeContextEvent('s1', [
+      userMsg('First. FAB_LESSONS=edit-refresh'),
+      userMsg('Second. FAB_LESSONS='),
+    ]);
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'FAB_LESSONS= empty value must yield no hints');
+  });
+
+  test('FAB_LESSONS=0 clears hints', async () => {
+    const evt = makeContextEvent('s1', [
+      userMsg('First. FAB_LESSONS=edit-refresh'),
+      userMsg('Second. FAB_LESSONS=0'),
+    ]);
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'FAB_LESSONS=0 must yield no hints');
+  });
+
+  test('FAB_LESSONS=_x clears hints', async () => {
+    const evt = makeContextEvent('s1', [
+      userMsg('First. FAB_LESSONS=edit-refresh'),
+      userMsg('Second. FAB_LESSONS=_x'),
+    ]);
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'FAB_LESSONS=_x must yield no hints');
   });
 
   test('no FAB_LESSONS yields no hints', async () => {
@@ -524,6 +670,263 @@ describe('R3: FAB_LESSONS extraction', () => {
     await context(evt);
     const texts = evt.system.map((p) => p.text).join('\n');
     assert.ok(texts.includes('project test policy'));
+  });
+});
+
+// ---------------------------------------------------------------------------
+// R7.3: edit-refresh suppresses duplicate-read reminder in same call
+// ---------------------------------------------------------------------------
+
+describe('R7.3: edit-refresh suppresses duplicate-read reminder', () => {
+  let core, before, after, context;
+
+  beforeEach(async () => {
+    core = new HooksCore();
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    before = findHook(registrations, 'tool', 'execute.before');
+    after = findHook(registrations, 'tool', 'execute.after');
+    context = findHook(registrations, 'session', 'context');
+  });
+
+  test('edit-refresh hint active suppresses duplicate-read reminder', async () => {
+    const input = { filePath: '/a.ts' };
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data' } });
+    let evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0);
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data' } });
+    evt = makeContextEvent('s1', [userMsg('FAB_LESSONS=edit-refresh')]);
+    await context(evt);
+    const texts = evt.system.map((p) => p.text).join('\n');
+    assert.ok(texts.includes('Re-read the file before editing'), 'edit-refresh hint must be emitted');
+    assert.ok(!texts.includes('already read'), 'duplicate-read reminder must be suppressed when edit-refresh is active');
+  });
+
+  test('duplicate-read reminder still emitted without edit-refresh', async () => {
+    const input = { filePath: '/a.ts' };
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data' } });
+    let evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0);
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data' } });
+    evt = makeContextEvent('s1');
+    await context(evt);
+    const texts = evt.system.map((p) => p.text).join('\n');
+    assert.ok(texts.includes('already read'), 'duplicate-read reminder must appear without edit-refresh');
+  });
+
+  test('pendingDuplicateReminder is reset even when suppressed', async () => {
+    const input = { filePath: '/a.ts' };
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data' } });
+    let evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0);
+    await before({ tool: 'read', sessionID: 's1', input });
+    await after({ tool: 'read', sessionID: 's1', input, status: 'completed', result: { content: 'data' } });
+    evt = makeContextEvent('s1', [userMsg('FAB_LESSONS=edit-refresh')]);
+    await context(evt);
+    evt = makeContextEvent('s1');
+    await context(evt);
+    assert.equal(evt.system.length, 0, 'pendingDuplicateReminder must be reset after suppression');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// R7.4: bounded diagnostics reporter
+// ---------------------------------------------------------------------------
+
+describe('R7.4: bounded diagnostics reporter', () => {
+  test('malformed events produce zero diagnostic lines', async () => {
+    const lines = [];
+    const core = new HooksCore({ logger: (line) => lines.push(line) });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const before = findHook(registrations, 'tool', 'execute.before');
+    const after = findHook(registrations, 'tool', 'execute.after');
+    const context = findHook(registrations, 'session', 'context');
+
+    await assert.doesNotReject(async () => {
+      await before(null);
+      await before({});
+      await before({ tool: null, sessionID: undefined });
+      await after(null);
+      await after({});
+      await after({ tool: 'read', sessionID: 's', status: 'weird' });
+      await context(null);
+      await context({});
+      await context({ sessionID: 's' });
+    });
+    assert.equal(lines.length, 0, 'malformed events must not produce diagnostic lines');
+  });
+
+  test('logger receives formatted line when hook throws', async () => {
+    const lines = [];
+    const core = new HooksCore({ logger: (line) => lines.push(line) });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const before = findHook(registrations, 'tool', 'execute.before');
+
+    const badEvent = { get tool() { throw new Error('boom'); } };
+    await assert.doesNotReject(async () => {
+      await before(badEvent);
+    });
+    assert.equal(lines.length, 1);
+    assert.ok(lines[0].startsWith('[hooks] execute.before: Error: boom'), 'line must be formatted as [hooks] <hook>: <name>: <message>');
+  });
+
+  test('logged line contains no tool input or message content', async () => {
+    const lines = [];
+    const core = new HooksCore({ logger: (line) => lines.push(line) });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const before = findHook(registrations, 'tool', 'execute.before');
+
+    const sentinelInput = 'SENTINEL_INPUT_ABC123';
+    const sentinelMessage = 'SENTINEL_MESSAGE_XYZ789';
+    const badEvent = {
+      get tool() { throw new Error('boom'); },
+      input: { filePath: sentinelInput },
+      messages: [{ role: 'user', content: sentinelMessage }],
+    };
+    await assert.doesNotReject(async () => {
+      await before(badEvent);
+    });
+    assert.equal(lines.length, 1);
+    assert.ok(!lines[0].includes(sentinelInput), 'logged line must not contain tool input');
+    assert.ok(!lines[0].includes(sentinelMessage), 'logged line must not contain message content');
+  });
+
+  test('message truncated to exactly 120 chars', async () => {
+    const lines = [];
+    const core = new HooksCore({ logger: (line) => lines.push(line) });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const before = findHook(registrations, 'tool', 'execute.before');
+
+    const longMsg = 'x'.repeat(200);
+    const badEvent = { get tool() { throw new Error(longMsg); } };
+    await assert.doesNotReject(async () => {
+      await before(badEvent);
+    });
+    assert.equal(lines.length, 1);
+    const msgPart = lines[0].split('Error: ')[1];
+    assert.equal(msgPart, 'x'.repeat(120), 'message part must be exactly 120 chars');
+  });
+
+  test('multi-line error message is sanitized to single physical line', async () => {
+    const lines = [];
+    const core = new HooksCore({ logger: (line) => lines.push(line) });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const before = findHook(registrations, 'tool', 'execute.before');
+
+    const multiLine = 'line1\nline2\r\nline3';
+    const badEvent = { get tool() { throw new Error(multiLine); } };
+    await assert.doesNotReject(async () => {
+      await before(badEvent);
+    });
+    assert.equal(lines.length, 1);
+    assert.ok(!lines[0].includes('\n'), 'logged line must not contain newlines');
+    assert.ok(!lines[0].includes('\r'), 'logged line must not contain carriage returns');
+    assert.ok(lines[0].includes('line1 line2 line3'), 'newlines must be replaced with spaces');
+  });
+
+  test('cap of 5 lines per instance', async () => {
+    const lines = [];
+    const core = new HooksCore({ logger: (line) => lines.push(line) });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const before = findHook(registrations, 'tool', 'execute.before');
+
+    for (let i = 0; i < 10; i++) {
+      const badEvent = { get tool() { throw new Error(`err${i}`); } };
+      await assert.doesNotReject(async () => {
+        await before(badEvent);
+      });
+    }
+    assert.equal(lines.length, 5, 'must cap at 5 lines per instance');
+  });
+
+  test('throwing logger is tolerated', async () => {
+    const core = new HooksCore({ logger: () => { throw new Error('logger broken'); } });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const before = findHook(registrations, 'tool', 'execute.before');
+
+    const badEvent = { get tool() { throw new Error('boom'); } };
+    await assert.doesNotReject(async () => {
+      await before(badEvent);
+    });
+  });
+
+  test('hook does not reject when internal error occurs', async () => {
+    const lines = [];
+    const core = new HooksCore({ logger: (line) => lines.push(line) });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const after = findHook(registrations, 'tool', 'execute.after');
+
+    const badEvent = { get tool() { throw new Error('after boom'); } };
+    await assert.doesNotReject(async () => {
+      await after(badEvent);
+    });
+    assert.equal(lines.length, 1);
+    assert.ok(lines[0].startsWith('[hooks] execute.after: Error: after boom'));
+  });
+
+  test('context hook error also reported', async () => {
+    const lines = [];
+    const core = new HooksCore({ logger: (line) => lines.push(line) });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const context = findHook(registrations, 'session', 'context');
+
+    const badEvent = { get sessionID() { throw new Error('ctx boom'); } };
+    await assert.doesNotReject(async () => {
+      await context(badEvent);
+    });
+    assert.equal(lines.length, 1);
+    assert.ok(lines[0].startsWith('[hooks] context: Error: ctx boom'));
+  });
+
+  test('null-prototype error does not break hook', async () => {
+    const lines = [];
+    const core = new HooksCore({ logger: (line) => lines.push(line) });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const before = findHook(registrations, 'tool', 'execute.before');
+
+    const nullProtoErr = Object.create(null);
+    const badEvent = { get tool() { throw nullProtoErr; } };
+    await assert.doesNotReject(async () => {
+      await before(badEvent);
+    });
+    assert.equal(lines.length, 1);
+    assert.ok(lines[0].startsWith('[hooks] execute.before:'), 'must log even for null-prototype errors');
+  });
+
+  test('error with throwing message getter does not break hook', async () => {
+    const lines = [];
+    const core = new HooksCore({ logger: (line) => lines.push(line) });
+    const { ctx, registrations } = makeFakeCtx();
+    await core.register(ctx);
+    const before = findHook(registrations, 'tool', 'execute.before');
+
+    const trickyErr = {};
+    Object.defineProperty(trickyErr, 'name', { get() { throw new Error('name getter boom'); } });
+    Object.defineProperty(trickyErr, 'message', { get() { throw new Error('message getter boom'); } });
+    const badEvent = { get tool() { throw trickyErr; } };
+    await assert.doesNotReject(async () => {
+      await before(badEvent);
+    });
+    assert.equal(lines.length, 1);
+    assert.ok(lines[0].startsWith('[hooks] execute.before:'), 'must log even when getters throw');
   });
 });
 

@@ -38,9 +38,61 @@ FAB_LESSONS=edit-refresh,validate-targeted
 
 Usa solo los identificadores pertinentes: `edit-refresh` (actualizar el fragmento), `angular-integer` (validador entero), `typeorm-nullable` (tipo explícito) y `validate-targeted` (pruebas puntuales). Los identificadores seleccionan recordatorios fijos. No copies texto de herramientas en instrucciones privilegiadas. Para otros aprendizajes incluye un resumen verificado en el encargo y comprueba la vigencia.
 
+Rige el marcador del mensaje de usuario más reciente que contenga uno. Un mensaje posterior sin marcador lo conserva, así que al reanudar una sesión hija no hace falta repetirlo. Para retirar los avisos envía `FAB_LESSONS=none`.
+
 Tras la corrección, el principal verifica evidencia y registra la solución por clave. El plugin no aprueba aprendizajes ni realiza escrituras en memoria. Si el MCP falla, informa la limitación y continúa solo con lo comprobable. No envíes logs completos.
 
 El agente tiene 75 pasos como presupuesto inicial. La reserva para validar es una instrucción de trabajo. Si entrega `partial`, reanuda la sesión hija con el objetivo pendiente, la última evidencia y el siguiente paso permitido. `blocked` requiere resolver el impedimento. `completed` no equivale a autorización de publicación.
+
+## Qué hace el plugin `hooks`
+
+| Situación | Aviso que recibe el modelo | Cuándo |
+|---|---|---|
+| Una herramienta falla dos o más veces con la misma entrada | Revisar la entrada y cambiar de enfoque | Una vez por cada fallo nuevo, en la siguiente llamada al modelo. Sin otro fallo no se repite |
+| Se relee un archivo con los mismos argumentos y el mismo contenido | Releer solo si el archivo pudo cambiar | Una vez por relectura. Se omite si `edit-refresh` está activo, porque pide lo contrario |
+| El encargo trae `FAB_LESSONS=...` | El texto fijo de cada identificador permitido, hasta cuatro | En cada llamada mientras rija ese marcador |
+
+Un comando de `shell` cuenta como fallo cuando termina con código distinto de cero. En OpenCode 2.6.7 el resultado lo informa en `metadata.exit`; el plugin también acepta `metadata.exitCode` y `exitCode`. Si el resultado no trae código de salida, no se cuenta ni como fallo ni como éxito.
+
+El estado es efímero y acotado: vive en memoria por ubicación y sesión, con un máximo de 100 sesiones y 50 entradas por tipo. El plugin no bloquea herramientas, no cambia permisos y no escribe en disco.
+
+Si un hook falla, la herramienta sigue su curso y el plugin escribe una línea `[hooks] <hook>: <error>: <mensaje>` con `console.warn`, hasta cinco por carga. La línea no contiene entradas, salidas ni mensajes de la conversación. Si esperabas un aviso y no llegó, busca `[hooks]` en la salida del servidor (`opencode --standalone --print-logs`).
+
+## Permisos de subagentes y herramientas MCP
+
+Todo agente de OpenCode, incluidos los personalizados, parte de la regla `{ "action": "*", "resource": "*", "effect": "allow" }`. Negar `edit` o `shell` no restringe las herramientas MCP: un subagente con `git push` denegado puede publicar igualmente con el MCP de GitHub, y uno de «solo lectura» puede escribir en el gestor de tareas o en la memoria.
+
+Cada herramienta MCP es una acción `<servidor>_<herramienta>` con recurso `*`. El nombre del servidor conserva los guiones. Revisa esto en cada instalación:
+
+- **Agente de solo lectura (revisor):** empieza con `*: deny` y permite solo lo que necesita. La última regla que coincide gana, así que las excepciones van después.
+
+```jsonc
+"permissions": [
+  { "action": "*", "resource": "*", "effect": "deny" },
+  { "action": "read", "resource": "*", "effect": "allow" },
+  { "action": "read", "resource": "*.env", "effect": "ask" },
+  { "action": "read", "resource": "*.env.*", "effect": "ask" },
+  { "action": "grep", "resource": "*", "effect": "allow" },
+  { "action": "glob", "resource": "*", "effect": "allow" },
+  { "action": "shell", "resource": "git diff*", "effect": "allow" },
+  { "action": "shell", "resource": "git *--output*", "effect": "deny" }
+]
+```
+
+- **Agentes que implementan o prueban:** niega por servidor lo que corresponde al agente principal y permite las lecturas que necesiten. Sustituye `github` por el nombre real del servidor.
+
+```jsonc
+{ "action": "github_*", "resource": "*", "effect": "deny" },
+{ "action": "github_get_*", "resource": "*", "effect": "allow" },
+{ "action": "github_list_*", "resource": "*", "effect": "allow" },
+{ "action": "plane_*", "resource": "*", "effect": "deny" },
+{ "action": "memoria_*", "resource": "*", "effect": "deny" }
+```
+
+- **`general`:** si lo usas como sustituto de `coder`, dale las mismas denegaciones. De fábrica solo tiene negadas las preguntas y los subagentes.
+- **Comandos Git con opciones globales:** un patrón `git push --force*` no coincide con `git -C <dir> push --force`. Añade la variante `git * push *--force*`.
+
+Los servidores MCP deshabilitados también cuentan: al activarlos quedan permitidos para todo agente que no los niegue. Comprueba el resultado con `opencode debug agents`, que muestra las reglas efectivas en orden.
 
 ## Accesos y tareas
 

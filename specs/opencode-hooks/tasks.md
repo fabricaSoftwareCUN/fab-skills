@@ -5,3 +5,4 @@
 3. R3–R4: definir el protocolo de aprendizaje y el contrato de entrega.
 4. R5: publicar instrucciones, validar versiones, comprobar la matriz y revisar el diff antes de integrar.
 5. R6: comprobar que la plantilla portátil es autónoma y documentar cómo fusionarla sin sobrescribir normas locales.
+6. R7: corregir `core.ts` (aviso de fallo por evento, marcador persistente, contradicción con `edit-refresh`, diagnóstico acotado), ajustar las pruebas que fijaban el comportamiento anterior y documentar permisos MCP de subagentes.
