@@ -82,11 +82,11 @@ Carga `reference/01-esquema-datos.md` y `reference/03-redaccion.md`. Parte de `a
 
 ### Fase 5 · Ensamblar
 
-```bash
-python <carpeta-de-esta-skill>/scripts/ensamblar.py \
-  --datos docs/documentacion/datos.js \
-  --salida docs/documentacion-<repo>.html
+```sh
+python <carpeta-de-esta-skill>/scripts/ensamblar.py --datos docs/documentacion/datos.js --salida docs/documentacion-<repo>.html
 ```
+
+El comando va en una sola línea para que sirva igual en bash y en PowerShell. Si `python` no existe en el sistema, usa `python3` (Linux) o `py` (Windows).
 
 El script inyecta los datos en el motor, pone el `<title>`, escapa `</script>` y **rechaza** datos que parezcan secretos o PII reales (JWT, API keys, llaves privadas, tokens Zoho, correos `@cun.edu.co`). Si falla, corrige `datos.js`; nunca lo esquives.
 

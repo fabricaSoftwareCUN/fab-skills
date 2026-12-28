@@ -52,6 +52,13 @@ mkdir -p scripts
 cp <ruta-a-la-skill>/front-angular-fab/scripts/set-envs.mjs scripts/set-envs.mjs
 ```
 
+En PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force scripts | Out-Null
+Copy-Item <ruta-a-la-skill>/front-angular-fab/scripts/set-envs.mjs scripts/set-envs.mjs
+```
+
 Comportamiento:
 
 - `node scripts/set-envs.mjs` genera ambos archivos. `--check` solo valida (para CI) sin escribir.

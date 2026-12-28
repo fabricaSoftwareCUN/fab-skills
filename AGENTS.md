@@ -10,12 +10,13 @@
 - `specs/` contiene especificaciones de cambios y no es un skill.
 
 ## Flujo correcto para agregar o editar skills
-- Para crear un skill nuevo, parte de la plantilla: `cp -r _template/ <nombre-skill>/`.
+- Para crear un skill nuevo, parte de la plantilla: `cp -r _template/ <nombre-skill>/` en bash o `Copy-Item -Recurse _template <nombre-skill>` en PowerShell.
 - El frontmatter de `<nombre-skill>/SKILL.md` debe incluir `name`, `description` y `license`.
 - El valor `name` en frontmatter debe coincidir exactamente con el nombre de la carpeta del skill.
 - Si agregas referencias locales, colocalas dentro de `reference/` del skill (singular, no plural).
 
-## Verificacion manual antes de cerrar cambios
+## Verificacion antes de cerrar cambios
+`factory/catalog.test.mjs` comprueba esta lista salvo `metadata`, que se revisa a mano.
 - `name` en frontmatter coincide con el nombre de la carpeta del skill.
 - `description` no supera 1024 caracteres y no esta vacia.
 - `license: MIT` presente en el frontmatter.
@@ -29,4 +30,5 @@
 - Carpeta de referencias siempre en singular: `reference/`, nunca `references/`.
 - Frontmatter minimo: `name`, `description`, `license: MIT`.
 - Fecha de alineacion normativa: 2026-11-25. Las skills llevan copia integra de la normativa Outline con fecha de alineacion; si Outline cambia, actualizar las copias en las skills y en `AGENTS_EJEMPLO.md`.
-- El flujo `.github/workflows/factory.yml` valida `factory/` con Node 24.18.0 en Windows y Linux. Desde la raíz ejecuta `node --test factory/portable.test.mjs factory/opencode/tests/agent-lessons.test.mjs factory/references.test.mjs`. Mantén la verificación manual del resto del catálogo.
+- El flujo `.github/workflows/factory.yml` valida `factory/` con Node 24.18.0 en Windows y Linux. Desde la raíz ejecuta `node --test "factory/**/*.test.mjs"`, que incluye la validación del catálogo de skills y de `README.md`.
+- El catálogo sirve a toda la Fábrica en Windows y Linux: todo comando de shell documentado da la forma de bash y la de PowerShell, o es una sola línea válida en ambos. Las pruebas y scripts usan solo Node o Python estándar, sin rutas ni separadores de un sistema.

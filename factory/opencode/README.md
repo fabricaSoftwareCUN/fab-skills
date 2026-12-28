@@ -107,9 +107,9 @@ Los servidores MCP deshabilitados también cuentan: al activarlos quedan permiti
 
 ## Compuerta antes del revisor
 
-El `coder` ejecuta el lint, la comprobación de tipos y sus pruebas puntuales antes de entregar, y reporta cada comando con su código de salida. El principal lee esa evidencia: con todo en verde invoca al revisor; con algo en rojo devuelve el trabajo al `coder` con la salida y no gasta una revisión. Es una regla de instrucción, sin scripts ni archivos nuevos. Un modelo solo opina sobre lo que las comprobaciones no pueden decidir.
+El `coder` ejecuta el lint, la comprobación de tipos y las pruebas puntuales que permita la política del proyecto antes de entregar, y reporta cada comando con su código de salida. El principal lee esa evidencia: con todo en verde invoca al revisor; con algo en rojo devuelve el trabajo al `coder` con la salida y no gasta una revisión. Es una regla de instrucción, sin scripts ni archivos nuevos. Un modelo solo opina sobre lo que las comprobaciones no pueden decidir.
 
-Si el proyecto no define lint o tipos, el `coder` lo declara en la entrega y la compuerta se reduce a las pruebas puntuales.
+Si el proyecto no define lint o tipos, el `coder` lo declara en la entrega y la compuerta se reduce a las pruebas puntuales. Si la política del proyecto aplaza la ejecución de pruebas, como hace la plantilla institucional, la compuerta cubre lint y tipos y el `coder` declara las pruebas como pendientes.
 
 ## Accesos y tareas
 
@@ -118,7 +118,9 @@ Sigue la [guía de vinculación](../README.md#vincular-un-proyecto-cun) en el ag
 ## Validación de desarrollo
 
 ```sh
-node --test factory/portable.test.mjs factory/opencode/tests/agent-lessons.test.mjs factory/references.test.mjs
+node --test "factory/**/*.test.mjs"
 ```
+
+El comando se ejecuta desde la raíz del catálogo y es el mismo en bash y en PowerShell.
 
 Las pruebas usan Node 24.18.0 y contextos simulados. Consulta [Server Plugins](https://opencode.ai/docs/build/plugins/server/#hooks). Una comprobación con un modelo real puede consumir cuota y requiere autorización independiente.

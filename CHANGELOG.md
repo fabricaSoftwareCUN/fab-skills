@@ -6,13 +6,20 @@
 - Hallazgos de revisión como lecciones: cada hallazgo lleva una etiqueta corta y estable del tipo de defecto. Si la etiqueta se repite en una segunda entrega del mismo proyecto, el principal registra la lección `<proyecto>:lesson-review-<etiqueta>` y la entrega al implementador. Los defectos deterministas se proponen como regla de lint, prueba o tipo del repositorio, y la lección se marca como sustituida cuando esa comprobación existe. Recogido en `factory/AGENTS.md`, `AGENTS_EJEMPLO.md` y `memoria/reference/learning-protocol.md`.
 - Una revisión que no cubre todos los archivos cambiados enumera los pendientes y no aprueba.
 - Compuerta antes de la revisión, solo por instrucción: el implementador ejecuta el lint, la comprobación de tipos y sus pruebas puntuales, y reporta cada comando con su código de salida. La revisión empieza solo con todo en verde y está prohibido debilitar una comprobación para que pase. Sin scripts ni archivos por proyecto. Recogido en `factory/AGENTS.md`, `AGENTS_EJEMPLO.md`, `factory/opencode/agents/coder.md` y `factory/opencode/README.md`.
+- `factory/catalog.test.mjs`: valida de forma automática lo que antes se revisaba a mano en cada skill (`name` igual a la carpeta, `description` de 1 a 1024 caracteres, `license: MIT`, máximo 500 líneas, `reference/` en singular), que cada skill figure en la tabla y el árbol de `README.md` y en `AGENTS.md`, que los archivos de texto usen LF y que `README.md` dé la forma de PowerShell de sus comandos. Solo `metadata` sigue siendo revisión manual.
+- `README.md`: sección «Validar el catalogo», formas de PowerShell para descargar `AGENTS_EJEMPLO.md` y copiar `_template/`, y rutas globales en Windows.
 
 ### Modificado
-- El directorio `harness/` pasa a llamarse `factory/`. Cambian el flujo de CI (`.github/workflows/factory.yml`), los comandos de validación (`node --test factory/portable.test.mjs factory/opencode/tests/agent-lessons.test.mjs factory/references.test.mjs`), los enlaces de las guías y el título de la sección 6 de `AGENTS_EJEMPLO.md`. Quien ya copió archivos desde `harness/` no necesita cambiar su instalación; solo cambia la ruta de origen en el catálogo.
+- El comando de validación pasa a ser `node --test "factory/**/*.test.mjs"`, igual en bash y PowerShell, en el CI y en las guías. Incluye las pruebas nuevas sin enumerar archivos.
+- `factory/opencode/agents/coder.md`: la compuerta ejecuta las pruebas puntuales que permita la política del proyecto, para no contradecir a los proyectos que aplazan la ejecución de pruebas, como la plantilla institucional.
+- `doc-adk` y `front-angular-fab`: los comandos de ensamblado y de copia de `set-envs.mjs` sirven también en PowerShell.
+- El directorio `harness/` pasa a llamarse `factory/`. Cambian el flujo de CI (`.github/workflows/factory.yml`), los comandos de validación, los enlaces de las guías y el título de la sección 6 de `AGENTS_EJEMPLO.md`. Quien ya copió archivos desde `harness/` no necesita cambiar su instalación; solo cambia la ruta de origen en el catálogo.
 
 ### Documentación
 - `factory/opencode/README.md`: el último paso de `steps` retira las herramientas, por lo que el revisor necesita pasos suficientes; ejemplo de `system` con etiquetas de hallazgo y cierre sin aprobación parcial.
-- `specs/opencode-hooks`: requisito R9.
+- `README.md`: el árbol de estructura incluye `.github/`, `CHANGELOG.md` y `factory/`, que faltaban; la introducción menciona la compuerta y las lecciones de revisión.
+- `factory/README.md`: la verificación de adopción y las comprobaciones manuales cubren la compuerta y los hallazgos de revisión.
+- `specs/opencode-hooks`: requisitos R9 a R12.
 
 ## [0.21.0] - 2026-12-25
 
