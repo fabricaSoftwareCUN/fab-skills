@@ -27,6 +27,8 @@ Secuencia para toda tarea: Contexto → Insumo funcional → Plan → Ejecución
 
 Divide en subtareas toda tarea que requiera 3 o más pasos de escritura (ediciones, comandos con efecto sobre el estado o llamadas a herramientas que lo modifiquen) o que cruce dominios (frontend/backend/infra/datos). Cada subtarea tiene un objetivo y un entregable únicos, se registra con `todowrite` y se espeja en TASKS.md.
 
+Ejecución continua: si hay tareas pendientes en TASKS.md, en el plan registrado o en el gestor, con fuentes claras —insumo funcional aprobado, criterios de aceptación, rutas y comandos de validación identificados— y ninguna requiere una decisión humana, ejecútalas una tras otra sin pedir confirmación ni detenerte entre ellas, e informa al final con la evidencia de cada una. Detente solo ante: una ambigüedad o un dato no verificable que condicione la implementación, un insumo funcional sin aprobar, accesos o credenciales ausentes, una acción que este documento somete a confirmación o autorización (secciones 2, 7 y 8), el límite de iteraciones de la sección 6 o un bloqueo externo. Una tarea bloqueada no detiene las demás: márcala, continúa con las independientes y reúne las preguntas en un solo mensaje.
+
 ### Gestión de proyectos y accesos
 
 Al iniciar o retomar trabajo de desarrollo, el principal identifica el gestor configurado por el equipo. En CUN utiliza `proyectos-tareas-cun` para Plane. Omite este flujo en consultas locales ajenas a una entrega. La existencia de una integración no concede permisos.
