@@ -746,6 +746,50 @@ describe('R3: FAB_LESSONS extraction', () => {
     const texts = evt.system.map((p) => p.text).join('\n');
     assert.ok(texts.includes('project test policy'));
   });
+
+  test('R13: parallel-scope hint mentions assigned worktree', async () => {
+    const evt = makeContextEvent('s1', [userMsg('FAB_LESSONS=parallel-scope')]);
+    await context(evt);
+    const texts = evt.system.map((p) => p.text).join('\n');
+    assert.ok(texts.includes('assigned worktree'));
+  });
+
+  test('R13: continuous-run hint mentions one after another', async () => {
+    const evt = makeContextEvent('s1', [userMsg('FAB_LESSONS=continuous-run')]);
+    await context(evt);
+    const texts = evt.system.map((p) => p.text).join('\n');
+    assert.ok(texts.includes('one after another'));
+  });
+
+  test('R13: plane-tasks hint mentions task tracker descriptions', async () => {
+    const evt = makeContextEvent('s1', [userMsg('FAB_LESSONS=plane-tasks')]);
+    await context(evt);
+    const texts = evt.system.map((p) => p.text).join('\n');
+    assert.ok(texts.includes('task tracker descriptions'));
+  });
+
+  test('R13: four hints including three new ones emit exactly 4 system entries', async () => {
+    const evt = makeContextEvent('s1', [userMsg('FAB_LESSONS=edit-refresh,parallel-scope,continuous-run,plane-tasks')]);
+    await context(evt);
+    assert.equal(evt.system.length, 4, 'must emit exactly 4 system entries');
+    const texts = evt.system.map((p) => p.text).join('\n');
+    assert.ok(texts.includes('Re-read the file before editing'));
+    assert.ok(texts.includes('assigned worktree'));
+    assert.ok(texts.includes('one after another'));
+    assert.ok(texts.includes('task tracker descriptions'));
+  });
+
+  test('R13: fifth valid identifier is dropped when four are already present', async () => {
+    const evt = makeContextEvent('s1', [userMsg('FAB_LESSONS=parallel-scope,continuous-run,plane-tasks,edit-refresh,validate-targeted')]);
+    await context(evt);
+    assert.equal(evt.system.length, 4, 'must cap at 4 valid hint IDs');
+    const texts = evt.system.map((p) => p.text).join('\n');
+    assert.ok(!texts.includes('project test policy'), 'fifth valid identifier must be dropped');
+    assert.ok(texts.includes('assigned worktree'));
+    assert.ok(texts.includes('one after another'));
+    assert.ok(texts.includes('task tracker descriptions'));
+    assert.ok(texts.includes('Re-read the file before editing'));
+  });
 });
 
 // ---------------------------------------------------------------------------
