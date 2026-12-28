@@ -83,6 +83,15 @@ test('factory/AGENTS.md gates review behind deterministic checks', () => {
   assert.match(agents, /No desactives, omitas ni debilites/i, 'must forbid weakening checks');
 });
 
+test('secrets are looked up in the secret store before the environment', () => {
+  const secretSkill = readFileSync(join(root, 'secret-discovery', 'SKILL.md'), 'utf8');
+  assert.match(agents, /busca primero en el almacén de secretos aprobado/i, 'factory/AGENTS.md must put the store first');
+  assert.match(agents, /solo si el proyecto no tiene almacén o el nombre no existe en él/i, 'environment is the fallback');
+  assert.match(agents, /denegación del almacén no autoriza a cambiar de origen/i, 'a denial must not trigger the fallback');
+  assert.match(secretSkill, /Busca primero en el almacén de secretos/, 'secret-discovery must put the store first');
+  assert.match(secretSkill, /denegación del almacén no autoriza a buscar en el entorno/, 'a denial must not trigger the fallback');
+});
+
 const learningProtocol = readFileSync(join(root, 'memoria', 'reference', 'learning-protocol.md'), 'utf8');
 
 test('learning-protocol.md defines the review finding lesson key', () => {

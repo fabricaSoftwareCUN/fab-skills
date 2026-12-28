@@ -18,7 +18,7 @@
 
 Pide al agente: «Integra las reglas de gestión y accesos en mis instrucciones. Copia o fusiona las carpetas `secret-discovery`, `memoria` y `proyectos-tareas-cun` con sus referencias en el directorio de skills autorizado. Conserva mis permisos. Verifica la vinculación en modo lectura y reporta las rutas modificadas».
 
-Elige el gestor, el espacio de trabajo y el criterio de cierre con el equipo. Para Plane configura `PLANE_API_KEY` y `PLANE_WORKSPACE_SLUG` en el entorno del proceso o en el almacén autorizado. No incluyas valores en las instrucciones. Identifica el proyecto de Infisical, ambiente y ruta solo si corresponde. El acceso de lectura no habilita escrituras. Si el asistente no admite skills, conserva el protocolo portátil y declara las integraciones ausentes.
+Elige el gestor, el espacio de trabajo y el criterio de cierre con el equipo. Para Plane configura `PLANE_API_KEY` y `PLANE_WORKSPACE_SLUG` en el almacén de secretos autorizado (Infisical) e identifica su proyecto, ambiente y ruta. El agente busca primero allí y usa el entorno del proceso solo si el proyecto no tiene almacén o el nombre no existe en él. No incluyas valores en las instrucciones. El acceso de lectura no habilita escrituras. Si el asistente no admite skills, conserva el protocolo portátil y declara las integraciones ausentes.
 
 ## Comprobación manual en una sesión nueva
 

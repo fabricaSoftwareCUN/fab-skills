@@ -13,6 +13,7 @@
 - El comando de validación pasa a ser `node --test "factory/**/*.test.mjs"`, igual en bash y PowerShell, en el CI y en las guías. Incluye las pruebas nuevas sin enumerar archivos.
 - `factory/opencode/agents/coder.md`: la compuerta ejecuta las pruebas puntuales que permita la política del proyecto, para no contradecir a los proyectos que aplazan la ejecución de pruebas, como la plantilla institucional.
 - `doc-adk` y `front-angular-fab`: los comandos de ensamblado y de copia de `set-envs.mjs` sirven también en PowerShell.
+- Orden fijo para localizar secretos: primero el almacén de secretos aprobado (Infisical) y, solo si el proyecto no tiene almacén o el nombre no existe en él, las variables de entorno. Una denegación del almacén detiene la búsqueda y no autoriza a mirar el entorno. Antes el orden dependía de la política local y los ejemplos miraban primero el entorno. Cambian `factory/AGENTS.md`, `AGENTS_EJEMPLO.md`, `secret-discovery`, `proyectos-tareas-cun`, las guías y `specs/plane-secrets` (R1), con una prueba portátil.
 - El directorio `harness/` pasa a llamarse `factory/`. Cambian el flujo de CI (`.github/workflows/factory.yml`), los comandos de validación, los enlaces de las guías y el título de la sección 6 de `AGENTS_EJEMPLO.md`. Quien ya copió archivos desde `harness/` no necesita cambiar su instalación; solo cambia la ruta de origen en el catálogo.
 
 ### Documentación
