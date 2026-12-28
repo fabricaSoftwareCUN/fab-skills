@@ -10,6 +10,7 @@
 - `README.md`: sección «Validar el catalogo», formas de PowerShell para descargar `AGENTS_EJEMPLO.md` y copiar `_template/`, y rutas globales en Windows.
 
 ### Modificado
+- Reglas de paralelismo en la sección 6 de `AGENTS_EJEMPLO.md`: la prioridad es la entrega verificada, no el número de tareas simultáneas. Solo se paralelizan tareas con rutas disjuntas y sin contrato, esquema ni archivo compartido (las marcadas `[P]` en una spec). Las lecturas pueden lanzarse juntas; las escrituras admiten como máximo tres implementadores a la vez, cada uno en un worktree y una rama temporal local, con su propia compuerta y revisión, y el principal consolida en serie. Antes la regla solo pedía que las tareas no tuvieran dependencias.
 - El comando de validación pasa a ser `node --test "factory/**/*.test.mjs"`, igual en bash y PowerShell, en el CI y en las guías. Incluye las pruebas nuevas sin enumerar archivos.
 - `factory/opencode/agents/coder.md`: la compuerta ejecuta las pruebas puntuales que permita la política del proyecto, para no contradecir a los proyectos que aplazan la ejecución de pruebas, como la plantilla institucional.
 - `doc-adk` y `front-angular-fab`: los comandos de ensamblado y de copia de `set-envs.mjs` sirven también en PowerShell.
