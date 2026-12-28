@@ -11,3 +11,4 @@
 9. R10: añadir la compuerta por instrucción al protocolo portátil, a la plantilla institucional, al `coder` y a la guía de la extensión, con pruebas portátiles.
 10. R11: renombrar `harness/` a `factory/` con `git mv`, actualizar CI, pruebas, guías y specs, y comprobar que no quedan menciones fuera de las excepciones.
 11. R12: añadir `factory/catalog.test.mjs`, unificar el comando de validación, dar formas de PowerShell a los comandos solo POSIX y actualizar el árbol y las guías de `README.md`.
+12. R13: renombrar el marcador a `AGENT_LESSONS` en `core.ts`, en sus pruebas y en las guías, sin alias, y documentar la migración.

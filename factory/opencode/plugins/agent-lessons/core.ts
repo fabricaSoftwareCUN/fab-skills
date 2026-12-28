@@ -54,15 +54,15 @@ function extractTextFromContent(content) {
     .join('\n');
 }
 
-function extractFABLessons(messages) {
+function extractAgentLessons(messages) {
   for (let i = messages.length - 1; i >= 0; i--) {
     const msg = messages[i];
     if (!msg || typeof msg !== 'object') continue;
     if (msg.role !== 'user') continue;
     const text = extractTextFromContent(msg.content);
-    const idx = text.indexOf('FAB_LESSONS=');
+    const idx = text.indexOf('AGENT_LESSONS=');
     if (idx === -1) continue;
-    const after = text.slice(idx + 'FAB_LESSONS='.length);
+    const after = text.slice(idx + 'AGENT_LESSONS='.length);
     const match = after.match(/^([A-Za-z-]+(?:,[A-Za-z-]+)*)/);
     if (!match) return [];
     return match[1].split(',');
@@ -293,7 +293,7 @@ export class HooksCore {
 
     let editRefreshActive = false;
     if (Array.isArray(messages)) {
-      const lessonIDs = extractFABLessons(messages);
+      const lessonIDs = extractAgentLessons(messages);
       const seen = new Set();
       let count = 0;
       for (const id of lessonIDs) {

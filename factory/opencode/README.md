@@ -35,12 +35,12 @@ Entrega un inventario: revisión de origen, destino, archivos creados, fusionado
 Aplica el [protocolo](../AGENTS.md) o la plantilla institucional. El agente principal consulta su memoria autorizada siguiendo [memoria](../../memoria/SKILL.md). Sin MCP aplica las alternativas permitidas por el proyecto. El plugin no accede al archivo físico del MCP. Para cada encargo, verifica ámbito, versión y prueba. Incluye las lecciones aplicables como datos y, para los avisos predefinidos, añade una línea como esta al encargo:
 
 ```text
-FAB_LESSONS=edit-refresh,validate-targeted
+AGENT_LESSONS=edit-refresh,validate-targeted
 ```
 
 Usa solo los identificadores pertinentes: `edit-refresh` (actualizar el fragmento), `angular-integer` (validador entero), `typeorm-nullable` (tipo explícito) y `validate-targeted` (pruebas puntuales). Los identificadores seleccionan recordatorios fijos. No copies texto de herramientas en instrucciones privilegiadas. Para otros aprendizajes incluye un resumen verificado en el encargo y comprueba la vigencia.
 
-Rige el marcador del mensaje de usuario más reciente que contenga uno. Un mensaje posterior sin marcador lo conserva, así que al reanudar una sesión hija no hace falta repetirlo. Para retirar los avisos envía `FAB_LESSONS=none`.
+Rige el marcador del mensaje de usuario más reciente que contenga uno. Un mensaje posterior sin marcador lo conserva, así que al reanudar una sesión hija no hace falta repetirlo. Para retirar los avisos envía `AGENT_LESSONS=none`.
 
 Tras la corrección, el principal verifica evidencia y registra la solución por clave. El plugin no aprueba aprendizajes ni realiza escrituras en memoria. Si el MCP falla, informa la limitación y continúa solo con lo comprobable. No envíes logs completos.
 
@@ -52,7 +52,7 @@ El agente tiene 75 pasos como presupuesto inicial. La reserva para validar es un
 |---|---|---|
 | Una herramienta falla dos o más veces con la misma entrada | Revisar la entrada y cambiar de enfoque | Una vez por cada fallo nuevo, en la siguiente llamada al modelo. Sin otro fallo no se repite |
 | Se relee un archivo con los mismos argumentos y el mismo contenido | Releer solo si el archivo pudo cambiar | Una vez por relectura. Se omite si `edit-refresh` está activo, porque pide lo contrario |
-| El encargo trae `FAB_LESSONS=...` | El texto fijo de cada identificador permitido, hasta cuatro | En cada llamada mientras rija ese marcador |
+| El encargo trae `AGENT_LESSONS=...` | El texto fijo de cada identificador permitido, hasta cuatro | En cada llamada mientras rija ese marcador |
 
 Un comando de `shell` cuenta como fallo cuando termina con código distinto de cero. En OpenCode 2.6.7 el resultado lo informa en `metadata.exit`; el plugin también acepta `metadata.exitCode` y `exitCode`. Si el resultado no trae código de salida, no se cuenta ni como fallo ni como éxito.
 
