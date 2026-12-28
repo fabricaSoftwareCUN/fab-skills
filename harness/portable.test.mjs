@@ -67,6 +67,23 @@ test('harness/AGENTS.md covers resumption instructions', () => {
   assert.match(agents, /registro de tareas autorizado/i, 'must reference authorized task registry for transfer');
 });
 
+test('harness/AGENTS.md turns repeated review findings into lessons', () => {
+  assert.match(agents, /hallazgo de revisión de código como candidato/i, 'a single review finding must stay a candidate');
+  assert.match(agents, /etiqueta corta y estable/i, 'findings must carry a stable tag');
+  assert.match(agents, /segunda entrega del mismo proyecto/i, 'recurrence within the same project must trigger the lesson');
+  assert.match(agents, /regla de lint, prueba o tipo/i, 'deterministic defects must become an automatic check');
+  assert.match(agents, /enumera los pendientes y no aprueba/i, 'an incomplete review must not approve');
+});
+
+const learningProtocol = readFileSync(join(root, 'memoria', 'reference', 'learning-protocol.md'), 'utf8');
+
+test('learning-protocol.md defines the review finding lesson key', () => {
+  assert.ok(!learningProtocol.includes('\r'), 'learning-protocol.md must use LF, found CR');
+  assert.match(learningProtocol, /<proyecto>:lesson-review-<etiqueta>/, 'must define the lesson key for review findings');
+  assert.match(learningProtocol, /segunda entrega del mismo proyecto/i, 'must require recurrence before registering');
+  assert.match(learningProtocol, /sustituida por esa comprobación/i, 'must retire the lesson once an automatic check exists');
+});
+
 // ---------------------------------------------------------------------------
 // memoria/SKILL.md — frontmatter + size
 // ---------------------------------------------------------------------------

@@ -81,6 +81,15 @@ Cada herramienta MCP es una acción `<servidor>_<herramienta>` con recurso `*`. 
 ]
 ```
 
+  Dale además pasos suficientes y un cierre honesto. En el último paso de `steps` OpenCode retira las herramientas y pide un resumen, así que un revisor con pocos pasos puede dejar un diff grande a medias. Pídele en su `system` que anteponga a cada hallazgo una etiqueta corta y estable del tipo de defecto, y que enumere los archivos que no alcanzó a revisar en lugar de aprobar:
+
+```jsonc
+"steps": 30,
+"system": "... Start each finding with a short, stable kebab-case tag naming the kind of defect, so recurring findings can be matched across deliveries. If you cannot review every changed file within your step budget, list the files you did not review and do not reply APPROVED."
+```
+
+  El principal usa esas etiquetas para convertir en lección los hallazgos que se repiten, según el [protocolo de aprendizaje](../../memoria/reference/learning-protocol.md).
+
 - **Agentes que implementan o prueban:** niega por servidor lo que corresponde al agente principal y permite las lecturas que necesiten. Sustituye `github` por el nombre real del servidor.
 
 ```jsonc

@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.22.0] - Sin publicar
+
+### Agregado
+- Hallazgos de revisión como lecciones: cada hallazgo lleva una etiqueta corta y estable del tipo de defecto. Si la etiqueta se repite en una segunda entrega del mismo proyecto, el principal registra la lección `<proyecto>:lesson-review-<etiqueta>` y la entrega al implementador. Los defectos deterministas se proponen como regla de lint, prueba o tipo del repositorio, y la lección se marca como sustituida cuando esa comprobación existe. Recogido en `harness/AGENTS.md`, `AGENTS_EJEMPLO.md` y `memoria/reference/learning-protocol.md`.
+- Una revisión que no cubre todos los archivos cambiados enumera los pendientes y no aprueba.
+
+### Documentación
+- `harness/opencode/README.md`: el último paso de `steps` retira las herramientas, por lo que el revisor necesita pasos suficientes; ejemplo de `system` con etiquetas de hallazgo y cierre sin aprobación parcial.
+- `specs/opencode-hooks`: requisito R9.
+
 ## [0.21.0] - 2026-12-25
 
 ### Modificado
