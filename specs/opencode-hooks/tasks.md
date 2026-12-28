@@ -7,3 +7,4 @@
 5. R6: comprobar que la plantilla portátil es autónoma y documentar cómo fusionarla sin sobrescribir normas locales.
 6. R7: corregir `core.ts` (aviso de fallo por evento, marcador persistente, contradicción con `edit-refresh`, diagnóstico acotado), ajustar las pruebas que fijaban el comportamiento anterior y documentar permisos MCP de subagentes.
 7. R8: renombrar el plugin a `agent-lessons`, documentar la migración, tolerar puntuación tras el marcador, conservar el aviso de fallo ante el desalojo, sanear todos los terminadores de línea y cubrir cada punto con pruebas.
+8. R9: añadir la regla de hallazgos de revisión al protocolo portátil, a la plantilla institucional, al protocolo de aprendizaje de `memoria` y a la guía de la extensión, con pruebas portátiles de su presencia.
