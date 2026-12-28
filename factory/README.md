@@ -9,7 +9,7 @@
 ## Instrucciones para el agente que lo instala
 
 1. Confirma el proyecto destino, el alcance y el archivo que realmente lee el asistente. El predeterminado es `AGENTS.md` en la raíz del proyecto. Para Claude Code usa `CLAUDE.md`. Si solo acepta instrucciones personalizadas, entrega el contenido para pegarlas allí. No instales nada global por defecto.
-2. Lee las reglas del destino y su estado Git, si existe. Usa **este** `harness/AGENTS.md`; el `AGENTS.md` de la raíz de `fab-skills` solo gobierna el catálogo. No copies reglas de mantenimiento del catálogo ni referencias a sus rutas.
+2. Lee las reglas del destino y su estado Git, si existe. Usa **este** `factory/AGENTS.md`; el `AGENTS.md` de la raíz de `fab-skills` solo gobierna el catálogo. No copies reglas de mantenimiento del catálogo ni referencias a sus rutas.
 3. Si el archivo destino no existe, copia la plantilla completa. Si existe, conserva sus normas y añade solo las reglas faltantes. Ante conflicto conserva la política local y explica la diferencia. No dupliques secciones en una segunda aplicación.
 4. Verifica el diff: deben quedar el alcance, la consulta de antecedentes, el límite de dos intentos equivalentes, la evidencia y el estado de continuación. No copies datos de memoria de origen. Reporta rutas, conflictos y comprobaciones.
 5. Si se pidió OpenCode, sigue la guía de la extensión para copiar tres archivos adicionales. Un usuario que solo necesite Markdown ya terminó.

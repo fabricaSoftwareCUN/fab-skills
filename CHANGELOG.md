@@ -3,11 +3,15 @@
 ## [0.22.0] - Sin publicar
 
 ### Agregado
-- Hallazgos de revisión como lecciones: cada hallazgo lleva una etiqueta corta y estable del tipo de defecto. Si la etiqueta se repite en una segunda entrega del mismo proyecto, el principal registra la lección `<proyecto>:lesson-review-<etiqueta>` y la entrega al implementador. Los defectos deterministas se proponen como regla de lint, prueba o tipo del repositorio, y la lección se marca como sustituida cuando esa comprobación existe. Recogido en `harness/AGENTS.md`, `AGENTS_EJEMPLO.md` y `memoria/reference/learning-protocol.md`.
+- Hallazgos de revisión como lecciones: cada hallazgo lleva una etiqueta corta y estable del tipo de defecto. Si la etiqueta se repite en una segunda entrega del mismo proyecto, el principal registra la lección `<proyecto>:lesson-review-<etiqueta>` y la entrega al implementador. Los defectos deterministas se proponen como regla de lint, prueba o tipo del repositorio, y la lección se marca como sustituida cuando esa comprobación existe. Recogido en `factory/AGENTS.md`, `AGENTS_EJEMPLO.md` y `memoria/reference/learning-protocol.md`.
 - Una revisión que no cubre todos los archivos cambiados enumera los pendientes y no aprueba.
+- Compuerta antes de la revisión, solo por instrucción: el implementador ejecuta el lint, la comprobación de tipos y sus pruebas puntuales, y reporta cada comando con su código de salida. La revisión empieza solo con todo en verde y está prohibido debilitar una comprobación para que pase. Sin scripts ni archivos por proyecto. Recogido en `factory/AGENTS.md`, `AGENTS_EJEMPLO.md`, `factory/opencode/agents/coder.md` y `factory/opencode/README.md`.
+
+### Modificado
+- El directorio `harness/` pasa a llamarse `factory/`. Cambian el flujo de CI (`.github/workflows/factory.yml`), los comandos de validación (`node --test factory/portable.test.mjs factory/opencode/tests/agent-lessons.test.mjs factory/references.test.mjs`), los enlaces de las guías y el título de la sección 6 de `AGENTS_EJEMPLO.md`. Quien ya copió archivos desde `harness/` no necesita cambiar su instalación; solo cambia la ruta de origen en el catálogo.
 
 ### Documentación
-- `harness/opencode/README.md`: el último paso de `steps` retira las herramientas, por lo que el revisor necesita pasos suficientes; ejemplo de `system` con etiquetas de hallazgo y cierre sin aprobación parcial.
+- `factory/opencode/README.md`: el último paso de `steps` retira las herramientas, por lo que el revisor necesita pasos suficientes; ejemplo de `system` con etiquetas de hallazgo y cierre sin aprobación parcial.
 - `specs/opencode-hooks`: requisito R9.
 
 ## [0.21.0] - 2026-12-25

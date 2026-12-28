@@ -4,7 +4,7 @@ Fecha de alineacion: 2026-11-25. Rama: `feat/alineacion-outline-despliegue`.
 
 ## 1. Objetivo
 
-Las skills del catalogo deben reflejar la normativa vigente publicada en Outline (`vsdocs.cunapp.pro`), que es imperativa y la revisa el Tech Lead. Los desarrolladores instalan las skills y `AGENTS_EJEMPLO.md` en su propio harness y **no tienen acceso al MCP de Outline**: todo lo normativo se copia integro en los archivos de las skills, con la URL de origen y la fecha de alineacion. Ninguna skill puede depender de una herramienta MCP para conocer una regla.
+Las skills del catalogo deben reflejar la normativa vigente publicada en Outline (`vsdocs.cunapp.pro`), que es imperativa y la revisa el Tech Lead. Los desarrolladores instalan las skills y `AGENTS_EJEMPLO.md` en su propia factory y **no tienen acceso al MCP de Outline**: todo lo normativo se copia integro en los archivos de las skills, con la URL de origen y la fecha de alineacion. Ninguna skill puede depender de una herramienta MCP para conocer una regla.
 
 Resultado esperado: un desarrollador con una skill instalada deja el proyecto **listo para solicitar despliegue** sin consultar nada fuera de la skill.
 

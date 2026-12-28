@@ -1,4 +1,4 @@
-name: Harness CI
+name: Factory CI
 
 on:
   pull_request:
@@ -22,4 +22,4 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - name: Run portable tests
-        run: node --test harness/portable.test.mjs harness/opencode/tests/agent-lessons.test.mjs harness/references.test.mjs
+        run: node --test factory/portable.test.mjs factory/opencode/tests/agent-lessons.test.mjs factory/references.test.mjs
