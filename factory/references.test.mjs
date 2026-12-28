@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 const schema = JSON.parse(readFileSync(join(root, 'specs/plane-secrets/contracts/reference.schema.json'), 'utf8'));
-const agents = readFileSync(join(root, 'harness/AGENTS.md'), 'utf8');
+const agents = readFileSync(join(root, 'factory/AGENTS.md'), 'utf8');
 
 const UUID = '550e8400-e29b-41d4-a716-446655440000';
 const UUID2 = '660e8400-e29b-41d4-a716-446655440001';
@@ -154,7 +154,7 @@ test('variant constraints', () => {
 
 // --- institutional instruction checks ---------------------------------------
 
-test('harness/AGENTS.md covers principal, verification, no credential delegation', () => {
+test('factory/AGENTS.md covers principal, verification, no credential delegation', () => {
   assert.match(agents, /agente principal/, 'must mention principal agent');
   assert.match(agents, /comprobación puntual/, 'must mention targeted verification');
   assert.match(agents, /Nunca registres valores secretos/, 'must forbid recording secret values');

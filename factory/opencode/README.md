@@ -10,9 +10,9 @@ Para usar solo instrucciones, sigue [el modo portátil](../README.md). Esta exte
 
 | Origen en `fab-skills` | Ruta relativa al destino |
 |---|---|
-| [harness/opencode/agents/coder.md](agents/coder.md) | `agents/coder.md` |
-| [harness/opencode/plugins/agent-lessons/core.ts](plugins/agent-lessons/core.ts) | `plugins/agent-lessons/core.ts` |
-| [harness/opencode/plugins/agent-lessons/index.ts](plugins/agent-lessons/index.ts) | `plugins/agent-lessons/index.ts` |
+| [factory/opencode/agents/coder.md](agents/coder.md) | `agents/coder.md` |
+| [factory/opencode/plugins/agent-lessons/core.ts](plugins/agent-lessons/core.ts) | `plugins/agent-lessons/core.ts` |
+| [factory/opencode/plugins/agent-lessons/index.ts](plugins/agent-lessons/index.ts) | `plugins/agent-lessons/index.ts` |
 
 4. Copia `core.ts` antes de `index.ts`. OpenCode descubre el directorio `plugins/agent-lessons` automáticamente. No añadas otra entrada en JSONC ni copies las pruebas o el catálogo entero. Fusiona las reglas de memoria del perfil seleccionado en el archivo de instrucciones del proyecto si aún faltan.
 5. Desde el proyecto destino, comprueba los archivos y la configuración efectiva. Filtra la salida para informar solo del agente y del plugin correspondientes.
@@ -105,6 +105,12 @@ Cada herramienta MCP es una acción `<servidor>_<herramienta>` con recurso `*`. 
 
 Los servidores MCP deshabilitados también cuentan: al activarlos quedan permitidos para todo agente que no los niegue. Comprueba el resultado con `opencode debug agents`, que muestra las reglas efectivas en orden.
 
+## Compuerta antes del revisor
+
+El `coder` ejecuta el lint, la comprobación de tipos y sus pruebas puntuales antes de entregar, y reporta cada comando con su código de salida. El principal lee esa evidencia: con todo en verde invoca al revisor; con algo en rojo devuelve el trabajo al `coder` con la salida y no gasta una revisión. Es una regla de instrucción, sin scripts ni archivos nuevos. Un modelo solo opina sobre lo que las comprobaciones no pueden decidir.
+
+Si el proyecto no define lint o tipos, el `coder` lo declara en la entrega y la compuerta se reduce a las pruebas puntuales.
+
 ## Accesos y tareas
 
 Sigue la [guía de vinculación](../README.md#vincular-un-proyecto-cun) en el agente principal. `agent-lessons` no consulta Plane ni Infisical. Pasa al `coder` la clave de tarea, los criterios, los nombres de variables imprescindibles y la verificación permitida. Un subproceso puede heredar el entorno completo: si necesita aislamiento, usa un ejecutor con una lista explícita de variables permitidas y sin credenciales del gestor. Si no puedes garantizar el aislamiento exigido, detén la delegación.
@@ -112,7 +118,7 @@ Sigue la [guía de vinculación](../README.md#vincular-un-proyecto-cun) en el ag
 ## Validación de desarrollo
 
 ```sh
-node --test harness/portable.test.mjs harness/opencode/tests/agent-lessons.test.mjs harness/references.test.mjs
+node --test factory/portable.test.mjs factory/opencode/tests/agent-lessons.test.mjs factory/references.test.mjs
 ```
 
 Las pruebas usan Node 24.18.0 y contextos simulados. Consulta [Server Plugins](https://opencode.ai/docs/build/plugins/server/#hooks). Una comprobación con un modelo real puede consumir cuota y requiere autorización independiente.

@@ -2,8 +2,8 @@
 
 ## Alcance del repositorio
 - Este repo distribuye un catálogo de skills para `npx skills`, un protocolo portátil y una extensión opcional para OpenCode.
-- Para replicar el comportamiento en otro repositorio sigue `harness/README.md`. La plantilla mínima es `harness/AGENTS.md`. Conserva las instrucciones del destino y solicita autorización antes de cambiar una instalación global.
-- Mantén el protocolo portátil autocontenido: sin dependencias, rutas personales, necesidad de MCP o delegación. No versiones datos de memoria, credenciales ni configuraciones de usuario. Los componentes de OpenCode viven en `harness/opencode/`.
+- Para replicar el comportamiento en otro repositorio sigue `factory/README.md`. La plantilla mínima es `factory/AGENTS.md`. Conserva las instrucciones del destino y solicita autorización antes de cambiar una instalación global.
+- Mantén el protocolo portátil autocontenido: sin dependencias, rutas personales, necesidad de MCP o delegación. No versiones datos de memoria, credenciales ni configuraciones de usuario. Los componentes de OpenCode viven en `factory/opencode/`.
 - Cada skill vive en una carpeta de primer nivel con `SKILL.md` y, opcionalmente, `reference/`.
 - Skills distribuidas: `backend-nest-hexagonal-cun`, `doc-adk`, `front-angular-fab`, `google-adk-cun`, `memoria`, `proyectos-tareas-cun`, `qa-and-testing`, `secret-discovery`, `spec-driven-dev`, `ux-design`.
 - `_template/` es plantilla local y no contenido final.
@@ -29,4 +29,4 @@
 - Carpeta de referencias siempre en singular: `reference/`, nunca `references/`.
 - Frontmatter minimo: `name`, `description`, `license: MIT`.
 - Fecha de alineacion normativa: 2026-11-25. Las skills llevan copia integra de la normativa Outline con fecha de alineacion; si Outline cambia, actualizar las copias en las skills y en `AGENTS_EJEMPLO.md`.
-- El flujo `.github/workflows/harness.yml` valida el harness con Node 24.18.0 en Windows y Linux. Desde la raíz ejecuta `node --test harness/portable.test.mjs harness/opencode/tests/agent-lessons.test.mjs harness/references.test.mjs`. Mantén la verificación manual del resto del catálogo.
+- El flujo `.github/workflows/factory.yml` valida `factory/` con Node 24.18.0 en Windows y Linux. Desde la raíz ejecuta `node --test factory/portable.test.mjs factory/opencode/tests/agent-lessons.test.mjs factory/references.test.mjs`. Mantén la verificación manual del resto del catálogo.

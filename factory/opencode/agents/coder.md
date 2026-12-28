@@ -19,4 +19,6 @@ Leave project tracker writes and credential discovery to the parent. Use only ap
 
 Write or update focused tests. Follow the project's test policy and run only permitted targeted checks. If required verification is deferred or unavailable, report partial or blocked. Never infer success from tool completion alone.
 
+Gate before review: before the handoff, run the lint and type checks the project defines, limited to the files you changed when the tooling allows it, plus your targeted tests. Report each command with its exit code. If any check fails and you cannot fix it, report partial, never completed. Do not disable, skip or weaken a check or a test to make it pass.
+
 Return status (completed, partial or blocked), files, criteria met, evidence (commands and actual results), remaining work and nextAction. Include blockers and a sanitized lesson for the parent only when verified. Preserve this handoff before running out of steps. On resumption verify current state and complete only outstanding work.

@@ -4,13 +4,13 @@ Coleccion de skills para agentes de inteligencia artificial de los proyectos CUN
 
 ## Aplicar el protocolo de trabajo
 
-**Solo Markdown:** abre [harness/AGENTS.md](harness/AGENTS.md) y copia su contenido en el archivo de instrucciones de tu asistente (`AGENTS.md`, `CLAUDE.md` o equivalente). Si ya existe, fusiona las secciones respetando las reglas locales. Funciona con un agente individual, sin instalar OpenCode, Node, skills ni MCP.
+**Solo Markdown:** abre [factory/AGENTS.md](factory/AGENTS.md) y copia su contenido en el archivo de instrucciones de tu asistente (`AGENTS.md`, `CLAUDE.md` o equivalente). Si ya existe, fusiona las secciones respetando las reglas locales. Funciona con un agente individual, sin instalar OpenCode, Node, skills ni MCP.
 
-**Instrucción para un agente de IA:** «Lee [la guía de adopción](harness/README.md), identifica el archivo de instrucciones de este proyecto e integra el protocolo portátil sin sobrescribir mis reglas. Comprueba el resultado y enumera los archivos modificados. Si te pido OpenCode, copia o crea también los tres archivos de la extensión según su guía».
+**Instrucción para un agente de IA:** «Lee [la guía de adopción](factory/README.md), identifica el archivo de instrucciones de este proyecto e integra el protocolo portátil sin sobrescribir mis reglas. Comprueba el resultado y enumera los archivos modificados. Si te pido OpenCode, copia o crea también los tres archivos de la extensión según su guía».
 
-Para adoptar el estándar institucional completo usa `AGENTS_EJEMPLO.md` y las skills aplicables. La [extensión opcional de OpenCode](harness/opencode/README.md) añade recordatorios automáticos y un `coder` con 75 pasos. `npx skills` distribuye las skills por separado.
+Para adoptar el estándar institucional completo usa `AGENTS_EJEMPLO.md` y las skills aplicables. La [extensión opcional de OpenCode](factory/opencode/README.md) añade recordatorios automáticos y un `coder` con 75 pasos. `npx skills` distribuye las skills por separado.
 
-Para habilitar [gestión de tareas y accesos](harness/README.md#vincular-un-proyecto-cun), el principal identifica el proyecto de Plane, guarda en memoria sus IDs y los de las tareas vinculadas, y localiza variables en el entorno o Infisical. Las reglas se aplican al trabajar con el asistente; no hay sincronización en segundo plano. Las escrituras requieren autorización.
+Para habilitar [gestión de tareas y accesos](factory/README.md#vincular-un-proyecto-cun), el principal identifica el proyecto de Plane, guarda en memoria sus IDs y los de las tareas vinculadas, y localiza variables en el entorno o Infisical. Las reglas se aplican al trabajar con el asistente; no hay sincronización en segundo plano. Las escrituras requieren autorización.
 
 ## Instalacion
 
