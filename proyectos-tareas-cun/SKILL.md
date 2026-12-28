@@ -63,7 +63,7 @@ Antes de ejecutar cualquier operación, valida que ambas referencias estén resu
 
 ## Reglas de acceso y continuidad
 
-- Resuelve nombres y ámbitos antes de pedir o usar una variable.
+- Resuelve nombres y ámbitos antes de pedir o usar una variable. Busca primero en el almacén de secretos (Infisical) y después en el entorno, como indica `secret-discovery`.
 - Usa solo referencias verificadas por repositorio; no uses la memoria como autorización.
 - Conserva continuidad local permitida ante desconexión y reconcilia antes de escribir.
 - El Markdown portátil funciona sin servicios, instalador ni subagentes.

@@ -1,6 +1,6 @@
 ---
 name: secret-discovery
-description: Resuelve referencias de acceso no sensibles por repositorio. Antes de pedir una variable resuelve su nombre y ámbito, valida la referencia recordada y busca de forma acotada en entorno o Infisical según política. Guarda y relee referencias verificadas y los IDs reales de proyecto y tareas de Plane sin divulgar credenciales.
+description: Resuelve referencias de acceso no sensibles por repositorio. Antes de pedir una variable resuelve su nombre y ámbito, valida la referencia recordada y busca de forma acotada primero en el almacén de secretos (Infisical) y después en el entorno. Guarda y relee referencias verificadas y los IDs reales de proyecto y tareas de Plane sin divulgar credenciales.
 license: MIT
 ---
 
@@ -20,8 +20,8 @@ Resuelve dónde está autorizado obtener una variable y con qué identidad, sin 
 
 1. **Resuelve nombre y ámbito.** Determina qué variable necesitas y a qué repositorio y ambiente pertenece. No uses una referencia recordada sin validarla contra el contrato.
 2. **Valida la referencia recordada.** Si existe una referencia previa, comprueba que coincida el repositorio, el ámbito y el proveedor. No mezcles ámbitos ni uses la memoria como autorización.
-3. **Busca de forma acotada.** Consulta solo el origen que indique la política: variables de entorno del proceso o Infisical. No hagas volcados amplios ni enumeres más de lo necesario.
-4. **Ante denegación, detente.** Si el acceso está denegado o falta el permiso, no insistas ni cambies de origen por tu cuenta. Informa el bloqueo.
+3. **Busca primero en el almacén de secretos.** Consulta por nombre el almacén aprobado (en CUN, Infisical), acotado al proyecto, ambiente y ruta confirmados. Usa las variables de entorno del proceso solo si el proyecto no tiene almacén o el nombre no existe en él. No hagas volcados amplios ni enumeres más de lo necesario.
+4. **Ante denegación, detente.** Si el acceso está denegado o falta el permiso, no insistas ni cambies de origen por tu cuenta: una denegación del almacén no autoriza a buscar en el entorno. Informa el bloqueo.
 5. **Nunca solicites valores en el chat, nunca imprimas secretos, nunca los pases a subagentes.** Trabaja solo con metadatos no sensibles.
 
 ### Guardar y releer por repositorio
@@ -60,9 +60,9 @@ El contrato de `fab-skills` está en `specs/plane-secrets/contracts/reference.sc
 Escenario ficticio: el repositorio `fabrica/tienda-front` necesita la variable pública de entorno `NG_APP_API_URL`.
 
 1. Resuelves nombre (`NG_APP_API_URL`) y ámbito (`fabrica/tienda-front`, ambiente `dev`).
-2. Validas la referencia recordada. Existe una entrada `kind: access`, `provider: environment`, `environment: dev`, `variable: NG_APP_API_URL` para ese repositorio; coincide el ámbito y el proveedor.
-3. Buscas de forma acotada en las variables de entorno del proceso. Si está, la usas sin imprimir su valor. Si falta, detienes el flujo y lo informas.
-4. Si la política indicara Infisical, la referencia sería `provider: infisical` con `storeProject`, `environment` y `path` completos, y recuperarías el valor nombrado sin volcar el almacén.
+2. Validas la referencia recordada. Existe una entrada `kind: access`, `provider: infisical`, `variable: NG_APP_API_URL` con `storeProject`, `environment: dev` y `path` para ese repositorio; coincide el ámbito y el proveedor.
+3. Consultas ese nombre en Infisical, acotado al proyecto, ambiente y ruta de la referencia, sin volcar el almacén. Si está, lo usas sin imprimir su valor.
+4. Si el nombre no existe en el almacén, compruebas su presencia en las variables de entorno del proceso y, si está, guardas la referencia como `provider: environment`. Si tampoco está, detienes el flujo y pides configurarlo fuera del chat. Si el almacén deniega el acceso, te detienes sin mirar el entorno.
 
 Para registrar el avance en Plane, guardas por separado las entradas `kind: project` y `kind: task` con los IDs reales del workspace, el proyecto y cada tarea vinculada. No inventes IDs ni mezcles los metadatos de acceso con los IDs de Plane.
 

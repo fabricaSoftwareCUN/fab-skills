@@ -8,9 +8,9 @@ Coleccion de skills para agentes de inteligencia artificial de los proyectos CUN
 
 **Instrucción para un agente de IA:** «Lee [la guía de adopción](factory/README.md), identifica el archivo de instrucciones de este proyecto e integra el protocolo portátil sin sobrescribir mis reglas. Comprueba el resultado y enumera los archivos modificados. Si te pido OpenCode, copia o crea también los tres archivos de la extensión según su guía».
 
-Para adoptar el estándar institucional completo usa `AGENTS_EJEMPLO.md` y las skills aplicables. La [extensión opcional de OpenCode](factory/opencode/README.md) añade recordatorios automáticos y un `coder` con 75 pasos. `npx skills` distribuye las skills por separado.
+Para adoptar el estándar institucional completo usa `AGENTS_EJEMPLO.md` y las skills aplicables. Ambos incluyen la compuerta antes de la revisión (lint, tipos y pruebas en verde antes de pedir una revisión) y la conversión de hallazgos repetidos en lecciones. La [extensión opcional de OpenCode](factory/opencode/README.md) añade recordatorios automáticos y un `coder` con 75 pasos. Todo funciona igual en Windows y Linux. `npx skills` distribuye las skills por separado.
 
-Para habilitar [gestión de tareas y accesos](factory/README.md#vincular-un-proyecto-cun), el principal identifica el proyecto de Plane, guarda en memoria sus IDs y los de las tareas vinculadas, y localiza variables en el entorno o Infisical. Las reglas se aplican al trabajar con el asistente; no hay sincronización en segundo plano. Las escrituras requieren autorización.
+Para habilitar [gestión de tareas y accesos](factory/README.md#vincular-un-proyecto-cun), el principal identifica el proyecto de Plane, guarda en memoria sus IDs y los de las tareas vinculadas, y localiza las variables primero en el almacén de secretos (Infisical) y, si no están allí, en el entorno. Las reglas se aplican al trabajar con el asistente; no hay sincronización en segundo plano. Las escrituras requieren autorización.
 
 ## Instalacion
 
@@ -41,26 +41,20 @@ Instalalo en uno de los dos alcances. Los ejemplos descargan una copia para revi
 **Alcance global** — aplica a todas las sesiones del agente, en cualquier proyecto. Recomendado para el equipo CUN.
 
 ```bash
-# opencode
-curl -fsSL https://raw.githubusercontent.com/fabricaSoftwareCUN/fab-skills/main/AGENTS_EJEMPLO.md \
-  -o AGENTS_EJEMPLO.revision.md
-
-# claude-code
-curl -fsSL https://raw.githubusercontent.com/fabricaSoftwareCUN/fab-skills/main/AGENTS_EJEMPLO.md \
-  -o CLAUDE_EJEMPLO.revision.md
+# Linux, macOS o Git Bash
+curl -fsSL https://raw.githubusercontent.com/fabricaSoftwareCUN/fab-skills/main/AGENTS_EJEMPLO.md -o AGENTS_EJEMPLO.revision.md
 ```
 
-**Alcance de repositorio** — aplica solo al proyecto en curso y viaja versionado con el. Recomendado cuando el proyecto necesita reglas propias que difieren del estandar CUN.
-
-```bash
-# desde la raiz del repositorio de trabajo
-curl -fsSL https://raw.githubusercontent.com/fabricaSoftwareCUN/fab-skills/main/AGENTS_EJEMPLO.md \
-  -o AGENTS_EJEMPLO.revision.md
+```powershell
+# Windows (PowerShell)
+Invoke-WebRequest -Uri https://raw.githubusercontent.com/fabricaSoftwareCUN/fab-skills/main/AGENTS_EJEMPLO.md -OutFile AGENTS_EJEMPLO.revision.md
 ```
+
+**Alcance de repositorio** — aplica solo al proyecto en curso y viaja versionado con el. Recomendado cuando el proyecto necesita reglas propias que difieren del estandar CUN. Ejecuta el mismo comando desde la raiz del repositorio de trabajo.
 
 Reglas de instalacion:
 
-- Destinos globales habituales: `~/.config/opencode/AGENTS.md` y `~/.claude/CLAUDE.md`. Para instalar por proyecto, usa el archivo de instrucciones en su raíz.
+- Destinos globales habituales: `~/.config/opencode/AGENTS.md` (OpenCode) y `~/.claude/CLAUDE.md` (Claude Code). En Windows `~` es la carpeta del usuario (`%USERPROFILE%`) y las rutas son las mismas. Para instalar por proyecto, usa el archivo de instrucciones en su raíz.
 
 - El archivo se instala **siempre con el nombre `AGENTS.md`** (o el que use tu agente), nunca como `AGENTS_EJEMPLO.md`. El sufijo `_EJEMPLO` solo existe en este catalogo para no colisionar con el `AGENTS.md` propio del repositorio.
 - Si ya existe un `AGENTS.md` en el destino, **no lo sobrescribas a ciegas**: fusiona las secciones e integra las reglas que falten.
@@ -76,7 +70,7 @@ Reglas de instalacion:
 | [front-angular-fab](./front-angular-fab/) | Skill principal del ecosistema Front Angular CUN. Arquitectura core/features/shared/layout, componentes standalone v22+, signals, interceptores HTTP funcionales, testing con Jest 30, Cypress 16 E2E, migracion Jasmine-a-Jest, mocking avanzado con Faker, y convenciones de codigo. Angular 22.3+, Node 26 LTS, TypeScript 6.0, ESLint 10 flat config. Angular CLI obligatorio (MCP `angular-cli` + `ng`). Environments generados con `npm run envs`. |
 | [google-adk-cun](./google-adk-cun/) | Guia sobre Google Agent Development Kit (ADK). Creacion de agentes, herramientas, modelos, callbacks, streaming, graphs, despliegue y arquitectura. `google-adk` 2.x, `google-agents-cli` 1.16+ y la suite `google-agents-cli-*` obligatorios. Incluye politica de despliegue CUN adaptada a agentes ADK. |
 | [memoria](./memoria/) | Recuperación de decisiones y aprendizaje técnico verificado por proyecto. |
-| [secret-discovery](./secret-discovery/) | Localiza variables en el entorno o Infisical y recuerda únicamente referencias verificadas. |
+| [secret-discovery](./secret-discovery/) | Localiza variables primero en el almacén de secretos (Infisical) y después en el entorno, y recuerda únicamente referencias verificadas. |
 | [proyectos-tareas-cun](./proyectos-tareas-cun/) | Administracion de workspaces en Plane (proyectos.cunapp.pro). Gestion de proyectos, work items, ciclos, modulos, paginas, epics y mas. Requiere `PLANE_API_KEY` y `PLANE_WORKSPACE_SLUG`. |
 | [qa-and-testing](./qa-and-testing/) | Protocolo de pruebas y calidad del codigo para proyectos CUN. Actua como Ingeniero de QA Senior y Arquitecto de Pruebas: genera pruebas, valida cobertura, documenta componentes y devuelve handoff estructurado al agente de desarrollo. Obligatorio al cerrar cada feature (gate de cierre) y antes de solicitar un PR (gate pre-PR). |
 | [spec-driven-dev](./spec-driven-dev/) | Guia de Spec-Driven Development (SDD) basada en GitHub Spec Kit. Flujo de 3 fases: Especificar, Planificar, Tareas. Obligatorio si la tarea modifica codigo existente, afecta a mas de un archivo, altera contratos o APIs, o introduce logica nueva; exige PRD, historia de usuario o especificacion antes de desarrollar. |
@@ -231,12 +225,25 @@ Ademas del catalogo, la raiz del repositorio contiene:
 ```text
 fab-skills/
   .gitattributes       # Finales de linea LF en todos los archivos de texto
+  .github/             # CI: pruebas de factory/ en Windows y Linux
   AGENTS.md            # Reglas de trabajo sobre este repositorio
   AGENTS_EJEMPLO.md    # Comportamiento base del agente. No se distribuye con
                        # npx skills: instalar a mano en alcance global o de
                        # repositorio (ver "Instalar AGENTS_EJEMPLO.md")
+  CHANGELOG.md         # Cambios por version
   _template/           # Plantilla base (no se distribuye)
   specs/               # Especificaciones de cambios (no es un skill)
+  factory/             # Protocolo de trabajo y pruebas (no es un skill)
+    AGENTS.md            # Protocolo portatil: solo Markdown, sin instalar nada
+    README.md            # Guia de adopcion en otro proyecto
+    catalog.test.mjs     # Valida las skills, este README y los finales de linea
+    portable.test.mjs    # Valida el protocolo portatil y la extension
+    references.test.mjs  # Valida el contrato de referencias de acceso
+    opencode/            # Extension opcional de OpenCode V2
+      README.md
+      agents/coder.md
+      plugins/agent-lessons/
+      tests/
   backend-nest-hexagonal-cun/ # Skill de NestJS Hexagonal
     SKILL.md
     reference/
@@ -305,30 +312,50 @@ El archivo `SKILL.md` debe contener:
 2. Al menos una seccion de contenido con instrucciones para el agente.
 3. El campo `name` debe coincidir con el nombre de la carpeta.
 
-Verificacion manual antes de contribuir:
+Verificacion antes de contribuir. Las pruebas del catalogo (seccion "Validar el catalogo") comprueban todo salvo `metadata`, que se revisa a mano:
 
 - `name` en frontmatter coincide con el nombre de la carpeta del skill.
-- `description` no supera 1024 caracteres.
+- `description` no esta vacia ni supera 1024 caracteres.
 - `license: MIT` presente en el frontmatter.
 - Valores de `metadata` son cadenas escalares (no listas ni objetos anidados).
 - `SKILL.md` no supera 500 lineas.
+- Referencias en `reference/` (singular).
+- El skill aparece en la tabla y en el arbol de este README y en la lista de `AGENTS.md`.
 - Finales de linea LF (`.gitattributes` fuerza `eol=lf`).
 
 ## Crear un skill nuevo
 
 ```bash
+# Linux, macOS o Git Bash
 cp -r _template/ mi-nuevo-skill/
+```
+
+```powershell
+# Windows (PowerShell)
+Copy-Item -Recurse _template mi-nuevo-skill
 ```
 
 Editar `mi-nuevo-skill/SKILL.md`: reemplazar `name`, `description` y el contenido placeholder.
 
+## Validar el catalogo
+
+Requiere solo Node 24.18.0 o superior; no hay dependencias que instalar. El mismo comando sirve en Windows y Linux:
+
+```sh
+node --test "factory/**/*.test.mjs"
+```
+
+El CI (`.github/workflows/factory.yml`) lo ejecuta en ambos sistemas en cada PR hacia `main`.
+
 ## Contribuir
 
 1. Copiar `_template/` con el nombre del skill.
-2. Editar `SKILL.md` con frontmatter `name` y `description`.
+2. Editar `SKILL.md` con frontmatter `name`, `description` y `license: MIT`.
 3. Incluir archivos de referencia en `reference/`.
-4. Verificar manualmente la estructura (seccion "Estructura minima de un skill").
-5. Abrir un PR.
+4. Anadir el skill a la tabla y al arbol de este README y a la lista de `AGENTS.md`.
+5. Si la documentacion incluye comandos de shell, dar la forma de bash y la de PowerShell, o un comando de una sola linea que sirva en ambos.
+6. Ejecutar la validacion del catalogo.
+7. Registrar el cambio en `CHANGELOG.md` y abrir un PR.
 
 ## Licencia
 
