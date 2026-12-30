@@ -1,6 +1,6 @@
 # Extensión opcional de OpenCode V2
 
-Para usar solo instrucciones, sigue [el modo portátil](../README.md). Esta extensión opcional añade avisos de ejecución y un subagente `coder` para OpenCode V2 (referencia: 2.6.7). En Windows y Linux el agente copia directamente tres archivos. No necesita ejecutar un instalador ni instalar dependencias del catálogo.
+Para usar solo instrucciones, sigue [el modo portátil](../README.md). Esta extensión opcional añade avisos de ejecución y un subagente `coder` para OpenCode V2 (referencia: 2.7.0). En Windows y Linux el agente copia directamente tres archivos. No necesita ejecutar un instalador ni instalar dependencias del catálogo.
 
 ## Aplicación por un agente de IA
 
@@ -54,7 +54,7 @@ El agente tiene 75 pasos como presupuesto inicial. La reserva para validar es un
 | Se relee un archivo con los mismos argumentos y el mismo contenido | Releer solo si el archivo pudo cambiar | Una vez por relectura. Se omite si `edit-refresh` está activo, porque pide lo contrario |
 | El encargo trae `AGENT_LESSONS=...` | El texto fijo de cada identificador permitido, hasta cuatro | En cada llamada mientras rija ese marcador |
 
-Un comando de `shell` cuenta como fallo cuando termina con código distinto de cero. En OpenCode 2.6.7 el resultado lo informa en `metadata.exit`; el plugin también acepta `metadata.exitCode` y `exitCode`. Si el resultado no trae código de salida, no se cuenta ni como fallo ni como éxito.
+Un comando de `shell` cuenta como fallo cuando termina con código distinto de cero. En OpenCode 2.7.0 el resultado lo informa en `metadata.exit`; el plugin también acepta `metadata.exitCode` y `exitCode`. Si el resultado no trae código de salida, no se cuenta ni como fallo ni como éxito.
 
 El estado es efímero y acotado: vive en memoria por ubicación y sesión, con un máximo de 100 sesiones y 50 entradas por tipo. El plugin no bloquea herramientas, no cambia permisos y no escribe en disco.
 
@@ -100,7 +100,21 @@ Cada herramienta MCP es una acción `<servidor>_<herramienta>` con recurso `*`. 
 { "action": "memoria_*", "resource": "*", "effect": "deny" }
 ```
 
-- **`general`:** si lo usas como sustituto de `coder`, dale las mismas denegaciones. De fábrica solo tiene negadas las preguntas y los subagentes.
+- **`general`:** si lo usas como sustituto de `coder`, dale las mismas denegaciones. De fábrica solo tiene negadas las preguntas. Desde que `experimental.subagent_depth` vale `2` por defecto, `general` puede lanzar subagentes: niégale `subagent` si la orquestación corresponde al principal.
+- **API del servidor desde Code Mode (2.7.0):** un script de `execute` puede llamar `fetch("opencode:///api/...")`, y esa llamada usa la acción `opencode_api` con el método y la ruta como recurso, por ejemplo `POST /api/session`. La política base la permite, así que un subagente con `subagent: deny` puede crear sesiones igualmente. Niégala en todo subagente que no deba orquestar. De fábrica solo la niegan `plan` y `explore`.
+
+```jsonc
+{ "action": "opencode_api", "resource": "*", "effect": "deny" }
+```
+
+- **Consultas web (2.7.0):** la herramienta `webfetch` ya no existe. Las consultas van por `fetch` dentro de `execute` y las sigue gobernando el permiso `webfetch`. Un agente con `execute` negado, como el revisor de lista blanca de arriba, no puede consultar URLs.
+- **Denegaciones que nadie debe poder levantar:** las reglas `ask` se convierten en `allow` cuando alguien elige «Allow always». Para un bloqueo que no dependa de eso usa `policies` (desde 2.2.3), que niega sin preguntar y por encima de los permisos y de las aprobaciones guardadas. El recurso es `<acción>:<valor>`.
+
+```jsonc
+"policies": [
+  { "action": "tool.use", "resource": "shell:git push --force*", "effect": "deny" }
+]
+```
 - **Comandos Git con opciones globales:** un patrón `git push --force*` no coincide con `git -C <dir> push --force`. Añade la variante `git * push *--force*`.
 
 Los servidores MCP deshabilitados también cuentan: al activarlos quedan permitidos para todo agente que no los niegue. Comprueba el resultado con `opencode debug agents`, que muestra las reglas efectivas en orden.

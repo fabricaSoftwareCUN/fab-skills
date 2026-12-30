@@ -44,3 +44,8 @@ Como desarrollador de la fábrica quiero reutilizar soluciones verificadas y ret
   - R13.2 En `factory/opencode/plugins/agent-lessons/core.ts` y `factory/opencode/tests/agent-lessons.test.mjs` no queda ninguna aparición de la cadena del nombre anterior, tampoco en nombres de funciones, de pruebas ni en comentarios. Las pruebas existentes conservan sus comprobaciones con el literal nuevo.
   - R13.3 `AGENTS_EJEMPLO.md`, `factory/opencode/README.md` y la entrada sin publicar de `CHANGELOG.md` usan el nombre nuevo. El nombre anterior solo permanece en las entradas ya publicadas de `CHANGELOG.md`, en la nota de migración de la entrada sin publicar y en los requisitos R7.2 y R8.3 de esta spec, que se leen con el nombre nuevo.
   - R13.4 Migración: quien tenga el marcador anterior en sus instrucciones o encargos debe sustituirlo y volver a copiar `plugins/agent-lessons/core.ts`; con el plugin nuevo el marcador anterior no emite avisos.
+- R14. Alineación con OpenCode 2.7.0 (2026-12-30), verificada en una instalación real. No cambia el plugin.
+  - R14.1 La referencia de la guía pasa a 2.7.0. El resultado de `shell` sigue informando el código de salida en `metadata.exit`.
+  - R14.2 `factory/opencode/agents/coder.md` niega la acción `opencode_api`: desde 2.7.0 un script de `execute` puede llamar `fetch("opencode:///api/...")`, y con la política base un subagente con `subagent: deny` podía crear sesiones.
+  - R14.3 La guía explica `opencode_api`, que `general` puede lanzar subagentes, que la herramienta `webfetch` se sustituye por `fetch` dentro de `execute` bajo el mismo permiso `webfetch`, y el uso de `policies` para denegaciones que una aprobación guardada no levanta.
+  - R14.4 Las pruebas portátiles comprueban que `coder.md` niega `opencode_api`.

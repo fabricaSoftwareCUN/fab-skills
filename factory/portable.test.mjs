@@ -145,6 +145,16 @@ test('coder.md frontmatter has mode: subagent and steps: 75', () => {
   assert.match(fm, /^steps:\s*75$/m, 'frontmatter must include steps: 75');
 });
 
+test('coder.md denies the server API reachable from Code Mode', () => {
+  const fm = coder.slice(4, coder.indexOf('\n---\n', 4));
+  assert.match(
+    fm,
+    /- action: opencode_api\n\s+resource: "\*"\n\s+effect: deny/,
+    'frontmatter must deny opencode_api so a subagent cannot create sessions',
+  );
+  assert.match(fm, /- action: subagent\n\s+resource: "\*"\n\s+effect: deny/, 'frontmatter must deny subagent');
+});
+
 test('coder.md runs the gate before the handoff', () => {
   assert.match(coder, /Gate before review/, 'coder.md must define the gate');
   assert.match(coder, /lint and type checks the project defines/, 'must run lint and type checks');
