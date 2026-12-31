@@ -7,6 +7,7 @@
 - Una revisión que no cubre todos los archivos cambiados enumera los pendientes y no aprueba.
 - Compuerta antes de la revisión, solo por instrucción: el implementador ejecuta el lint, la comprobación de tipos y sus pruebas puntuales, y reporta cada comando con su código de salida. La revisión empieza solo con todo en verde y está prohibido debilitar una comprobación para que pase. Sin scripts ni archivos por proyecto. Recogido en `factory/AGENTS.md`, `AGENTS_EJEMPLO.md`, `factory/opencode/agents/coder.md` y `factory/opencode/README.md`.
 - `factory/catalog.test.mjs`: valida de forma automática lo que antes se revisaba a mano en cada skill (`name` igual a la carpeta, `description` de 1 a 1024 caracteres, `license: MIT`, máximo 500 líneas, `reference/` en singular), que cada skill figure en la tabla y el árbol de `README.md` y en `AGENTS.md`, que los archivos de texto usen LF y que `README.md` dé la forma de PowerShell de sus comandos. Solo `metadata` sigue siendo revisión manual.
+- Alineación con OpenCode 2.7.0: `factory/opencode/agents/coder.md` niega la acción `opencode_api`. Desde 2.7.0 un script de `execute` puede llamar `fetch("opencode:///api/...")`, y con la política base un subagente con `subagent: deny` podía crear sesiones. Quien ya copió `coder.md` debe volver a copiarlo o añadir la regla a su configuración.
 - `README.md`: sección «Validar el catalogo», formas de PowerShell para descargar `AGENTS_EJEMPLO.md` y copiar `_template/`, y rutas globales en Windows.
 
 ### Modificado
@@ -24,6 +25,7 @@
 - `README.md`: el árbol de estructura incluye `.github/`, `CHANGELOG.md` y `factory/`, que faltaban; la introducción menciona la compuerta y las lecciones de revisión.
 - `factory/README.md`: la verificación de adopción y las comprobaciones manuales cubren la compuerta y los hallazgos de revisión.
 - `specs/opencode-hooks`: requisitos R9 a R12.
+- `factory/opencode/README.md`: referencia a OpenCode 2.7.0; permiso `opencode_api`, `general` puede lanzar subagentes, la herramienta `webfetch` se sustituye por `fetch` dentro de `execute`, y `policies` para denegaciones que una aprobación guardada no levanta. `specs/opencode-hooks`: requisito R14.
 
 ## [0.21.0] - 2026-12-25
 
