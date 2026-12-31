@@ -2,6 +2,8 @@
 
 Para usar solo instrucciones, sigue [el modo portátil](../README.md). Esta extensión opcional añade avisos de ejecución y un subagente `coder` para OpenCode V2 (referencia: 2.7.0). En Windows y Linux el agente copia directamente tres archivos. No necesita ejecutar un instalador ni instalar dependencias del catálogo.
 
+Para reconstruir el resto del entorno (agentes `qa`, `reviewer` y `devops`, servidores MCP, Plane con Infisical y comunicación por Google Workspace) sigue [el entorno de referencia](ENTORNO.md).
+
 ## Aplicación por un agente de IA
 
 1. Confirma el proyecto y el alcance. Usa como destino **`<proyecto>/.opencode/`** por defecto. Para alcance global autorizado usa la ruta que devuelve `opencode debug paths config`. Comprueba `opencode --version` y revisa que el código de origen sea de confianza: el plugin se ejecuta en el servidor.

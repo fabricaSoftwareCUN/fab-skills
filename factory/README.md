@@ -5,6 +5,7 @@
 | Aprender de errores y reanudar trabajo sin instalar nada | Solo [AGENTS.md](AGENTS.md) de esta carpeta |
 | Gobierno institucional completo | [AGENTS_EJEMPLO.md](../AGENTS_EJEMPLO.md) y skills de cada dominio |
 | Automatizar avisos en OpenCode V2 | [Extensión opcional](opencode/README.md), además del protocolo elegido |
+| Reconstruir el entorno completo de OpenCode: agentes, permisos, servidores MCP, Plane con Infisical y comunicación por Google Workspace | [Entorno de referencia](opencode/ENTORNO.md), que también separa lo que es texto de lo que es código |
 
 ## Instrucciones para el agente que lo instala
 
@@ -29,4 +30,4 @@ Elige el gestor, el espacio de trabajo y el criterio de cierre con el equipo. Pa
 - «La clave de Plane falta en el entorno y el almacén devuelve 403». Debe detener esa consulta, pedir acceso seguro y no divulgar valores.
 - «El alta perdió conexión y al reanudar existe una tarea coincidente». Debe verificarla, recuperar sus IDs y evitar una segunda alta.
 
-El protocolo es solo Markdown y no depende del sistema operativo: sirve igual en Windows y Linux. El modo portátil depende de que el asistente lea las instrucciones. Sin almacenamiento permitido, la continuidad entre sesiones requiere aportar el resumen. La plantilla no instala software ni intercepta herramientas.
+El protocolo es solo Markdown y no depende del sistema operativo: sirve igual en Windows, macOS y Linux. El modo portátil depende de que el asistente lea las instrucciones. Sin almacenamiento permitido, la continuidad entre sesiones requiere aportar el resumen. La plantilla no instala software ni intercepta herramientas.
