@@ -225,7 +225,7 @@ Ademas del catalogo, la raiz del repositorio contiene:
 ```text
 fab-skills/
   .gitattributes       # Finales de linea LF en todos los archivos de texto
-  .github/             # CI: pruebas de factory/ en Windows y Linux
+  .github/             # CI: pruebas de factory/ en Windows, Linux y macOS
   AGENTS.md            # Reglas de trabajo sobre este repositorio
   AGENTS_EJEMPLO.md    # Comportamiento base del agente. No se distribuye con
                        # npx skills: instalar a mano en alcance global o de
@@ -239,8 +239,10 @@ fab-skills/
     catalog.test.mjs     # Valida las skills, este README y los finales de linea
     portable.test.mjs    # Valida el protocolo portatil y la extension
     references.test.mjs  # Valida el contrato de referencias de acceso
+    entorno.test.mjs     # Valida la guia del entorno de referencia
     opencode/            # Extension opcional de OpenCode V2
       README.md
+      ENTORNO.md           # Inventario y replica del entorno completo
       agents/coder.md
       plugins/agent-lessons/
       tests/
@@ -339,13 +341,13 @@ Editar `mi-nuevo-skill/SKILL.md`: reemplazar `name`, `description` y el contenid
 
 ## Validar el catalogo
 
-Requiere solo Node 24.18.0 o superior; no hay dependencias que instalar. El mismo comando sirve en Windows y Linux:
+Requiere solo Node 24.18.0 o superior; no hay dependencias que instalar. El mismo comando sirve en Windows, Linux y macOS:
 
 ```sh
 node --test "factory/**/*.test.mjs"
 ```
 
-El CI (`.github/workflows/factory.yml`) lo ejecuta en ambos sistemas en cada PR hacia `main`.
+El CI (`.github/workflows/factory.yml`) lo ejecuta en los tres sistemas en cada PR hacia `main`.
 
 ## Contribuir
 
